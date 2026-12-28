@@ -115,6 +115,16 @@ const toolDefinitions = [
         }
     },
     {
+        key: 'crash-performance-investigator',
+        category: 'system',
+        iconKey: 'activity',
+        navIcon: 'ri-pulse-line',
+        titleKey: 'view.tools.crash_investigator.title',
+        descriptionKey: 'view.tools.crash_investigator.description',
+        navEligible: true,
+        action: { type: 'route', routeName: 'crash-performance-investigator' }
+    },
+    {
         key: 'vrchat-config',
         category: 'system',
         iconKey: 'sliders-horizontal',

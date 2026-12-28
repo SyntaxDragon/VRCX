@@ -49,3 +49,26 @@ describe('gameLog.getMyTopWorlds', () => {
         });
     });
 });
+
+describe('gameLog.getCrashInvestigatorRows', () => {
+    beforeEach(() => {
+        mocks.execute.mockReset();
+    });
+
+    test('loads the four local evidence sources with a bounded date range', async () => {
+        mocks.execute.mockImplementation(async (callback, sql) => {
+            if (sql.includes('gamelog_location')) callback([1, '2026-01-01T00:00:00Z', 'wrld_1:1', 'wrld_1', 'World']);
+            if (sql.includes('gamelog_join_leave'))
+                callback([2, '2026-01-01T00:01:00Z', 'OnPlayerJoined', 'User', 'wrld_1:1']);
+            if (sql.includes('gamelog_event')) callback([3, '2026-01-01T00:02:00Z', 'warning']);
+            if (sql.includes('gamelog_resource_load'))
+                callback([4, '2026-01-01T00:03:00Z', 'https://example.com', 'ImageLoad', 'wrld_1:1']);
+        });
+
+        const result = await gameLog.getCrashInvestigatorRows(999);
+
+        expect(result.map((row) => row.type)).toEqual(['Location', 'OnPlayerJoined', 'Event', 'ImageLoad']);
+        expect(mocks.execute).toHaveBeenCalledTimes(4);
+        expect(mocks.execute.mock.calls[0][2]).toMatchObject({ '@daysOffset': '-365 days', '@limit': 5000 });
+    });
+});

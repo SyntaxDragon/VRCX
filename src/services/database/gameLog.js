@@ -3,6 +3,72 @@ import { dbVars } from '../database';
 import sqliteService from '../sqlite.js';
 
 const gameLog = {
+    async getCrashInvestigatorRows(days = 90) {
+        const safeDays = Math.min(365, Math.max(1, Number(days) || 90));
+        const params = { '@daysOffset': `-${safeDays} days`, '@limit': 5000 };
+        const rows = [];
+
+        await sqliteService.execute(
+            (row) => {
+                rows.push({
+                    rowId: row[0],
+                    created_at: row[1],
+                    type: 'Location',
+                    location: row[2],
+                    worldId: row[3],
+                    worldName: row[4]
+                });
+            },
+            `SELECT id, created_at, location, world_id, world_name
+             FROM gamelog_location
+             WHERE created_at >= datetime('now', @daysOffset)
+             ORDER BY created_at DESC LIMIT @limit`,
+            params
+        );
+        await sqliteService.execute(
+            (row) => {
+                rows.push({
+                    rowId: row[0],
+                    created_at: row[1],
+                    type: row[2],
+                    displayName: row[3],
+                    location: row[4]
+                });
+            },
+            `SELECT id, created_at, type, display_name, location
+             FROM gamelog_join_leave
+             WHERE created_at >= datetime('now', @daysOffset)
+             ORDER BY created_at DESC LIMIT @limit`,
+            params
+        );
+        await sqliteService.execute(
+            (row) => rows.push({ rowId: row[0], created_at: row[1], type: 'Event', data: row[2] }),
+            `SELECT id, created_at, data
+             FROM gamelog_event
+             WHERE created_at >= datetime('now', @daysOffset)
+             ORDER BY created_at DESC LIMIT @limit`,
+            params
+        );
+        await sqliteService.execute(
+            (row) => {
+                rows.push({
+                    rowId: row[0],
+                    created_at: row[1],
+                    type: row[3],
+                    resourceUrl: row[2],
+                    location: row[4]
+                });
+            },
+            `SELECT id, created_at, resource_url, resource_type, location
+             FROM gamelog_resource_load
+             WHERE created_at >= datetime('now', @daysOffset)
+             ORDER BY created_at DESC LIMIT @limit`,
+            params
+        );
+
+        return rows;
+    },
+
     async getGamelogDatabase() {
         var gamelogDatabase = [];
         var date = new Date();
