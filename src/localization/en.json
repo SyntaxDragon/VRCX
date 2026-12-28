@@ -2936,10 +2936,22 @@
         },
         "moderation_reports": {
             "header": "My Reports",
+            "filter_status": "Status",
             "filter_type": "Type",
             "all": "All",
+            "open": "Open",
+            "closed": "Closed",
+            "refresh": "Refresh reports",
+            "retry": "Try Again",
+            "load_error": "Reports could not be loaded. The moderation reports endpoint may be temporarily unavailable.",
+            "no_open_reports": "You have no open reports.",
+            "no_closed_reports": "You have no closed reports.",
+            "report_count": "{count} reports",
+            "delete": "Delete report",
             "load_more": "Load More",
-            "delete_confirm": "Delete this report?"
+            "delete_confirm": "Delete this open report? This cannot be undone.",
+            "evidence_required": "Evidence requested",
+            "support_required": "Support follow-up"
         },
         "purchase_history": {
             "header": "Purchase History",
