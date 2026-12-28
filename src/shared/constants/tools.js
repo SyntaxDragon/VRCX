@@ -10,6 +10,16 @@ const toolCategories = [
 
 const toolDefinitions = [
     {
+        key: 'session-scrapbook',
+        category: 'image',
+        iconKey: 'book-open',
+        navIcon: 'ri-book-open-line',
+        titleKey: 'view.tools.scrapbook.title',
+        descriptionKey: 'view.tools.scrapbook.description',
+        navEligible: true,
+        action: { type: 'route', routeName: 'session-scrapbook' }
+    },
+    {
         key: 'screenshot-metadata',
         category: 'image',
         iconKey: 'camera',

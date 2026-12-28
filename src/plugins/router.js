@@ -121,6 +121,12 @@ const routes = [
             },
             { path: 'tools', name: 'tools', component: Tools },
             {
+                path: 'tools/session-scrapbook',
+                name: 'session-scrapbook',
+                component: () => import('./../views/Tools/SessionScrapbook.vue'),
+                meta: { navKeys: ['tool-session-scrapbook', 'tools'] }
+            },
+            {
                 path: 'tools/gallery',
                 name: 'gallery',
                 component: Gallery,
