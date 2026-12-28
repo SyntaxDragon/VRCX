@@ -241,6 +241,22 @@
                     "
                     @update:modelValue="setFreeStoreItemNotifications" />
             </SettingsItem>
+
+            <SettingsItem
+                :label="t('view.settings.notifications.notifications.inventory_notifications.auto_claim_free_items')"
+                :description="
+                    t(
+                        'view.settings.notifications.notifications.inventory_notifications.auto_claim_free_items_description'
+                    )
+                "
+                toggle>
+                <Switch
+                    :model-value="autoClaimFreeStoreItems"
+                    :ariaLabel="
+                        t('view.settings.notifications.notifications.inventory_notifications.auto_claim_free_items')
+                    "
+                    @update:modelValue="setAutoClaimFreeStoreItems" />
+            </SettingsItem>
         </SettingsGroup>
 
         <FeedFiltersDialog v-model:feedFiltersDialogMode="feedFiltersDialogMode" />
@@ -279,6 +295,7 @@
         notificationTTSNickName,
         inventoryBundleNotifications,
         freeStoreItemNotifications,
+        autoClaimFreeStoreItems,
         isTestTTSVisible,
         notificationTTSTest,
         TTSvoices
@@ -296,6 +313,7 @@
         setNotificationTTSNickName,
         setInventoryBundleNotifications,
         setFreeStoreItemNotifications,
+        setAutoClaimFreeStoreItems,
         getTTSVoiceName,
         changeTTSVoice,
         saveNotificationTTS,

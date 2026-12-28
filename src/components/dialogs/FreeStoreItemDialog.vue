@@ -55,6 +55,7 @@
 
     import { marketplaceRequest } from '../../api';
     import { AppDebug } from '../../services/appConfig';
+    import { claimFreeStoreListings } from '../../services/freeStoreItems';
     import { useNotificationStore, useNotificationsSettingsStore, useUserStore } from '../../stores';
 
     const { t } = useI18n();
@@ -81,21 +82,10 @@
 
     async function claimListings() {
         isClaiming.value = true;
-        let claimed = 0;
-        const failedListingIds = [];
-        for (const listing of freeStoreItemDialog.value.listings) {
-            try {
-                await marketplaceRequest.purchaseListing({
-                    listingId: listing.id,
-                    totalPrice: 0,
-                    quantity: 1
-                });
-                claimed++;
-            } catch (err) {
-                console.error('Error claiming free store item:', err);
-                failedListingIds.push(listing.id);
-            }
-        }
+        const { claimed, failedListingIds } = await claimFreeStoreListings(
+            freeStoreItemDialog.value.listings,
+            marketplaceRequest.purchaseListing
+        );
         await notificationStore.addFailedFreeListingIds(failedListingIds);
         if (claimed > 0) {
             toast.success(t('dialog.free_store_item_dialog.claim_success', { count: claimed }));

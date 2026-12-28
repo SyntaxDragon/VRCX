@@ -1167,7 +1167,9 @@
                         "inventory_bundle_notifications": "Unredeemed Bundles",
                         "inventory_bundle_notifications_description": "Notify when a bundle in your inventory is ready to redeem.",
                         "free_store_item_notifications": "Free Store Items",
-                        "free_store_item_notifications_description": "Notify when a new free item is available in the store."
+                        "free_store_item_notifications_description": "Notify when a new free item is available in the store.",
+                        "auto_claim_free_items": "Automatically Claim Free Items",
+                        "auto_claim_free_items_description": "Periodically claim eligible free Store items while VRCX is signed in. Disabled by default."
                     },
                     "steamvr_notifications": {
                         "header": "SteamVR Notifications",
@@ -3014,7 +3016,9 @@
             "dont_show_again": "Don't show this again",
             "close": "Close",
             "claim": "Claim All",
-            "claim_success": "Claimed {count} free item(s)"
+            "claim_success": "Claimed {count} free item(s)",
+            "auto_claim_success": "Automatically claimed {count} free item(s)",
+            "auto_claim_failed": "Could not automatically claim {count} free item(s); they will not be retried automatically"
         },
         "boop_dialog": {
             "header": "Boop",

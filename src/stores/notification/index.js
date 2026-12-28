@@ -27,6 +27,11 @@ import {
     toNotificationText
 } from '../../shared/utils/notificationMessage';
 import { database, dbVars } from '../../services/database';
+import {
+    claimFreeStoreListings,
+    selectFreeStoreListings,
+    shouldCheckFreeStoreItems
+} from '../../services/freeStoreItems';
 import { getNotificationCategory, getNotificationTs } from '../../shared/utils/notificationCategory';
 import { AppDebug } from '../../services/appConfig';
 import { createOverlayDispatch } from './overlayDispatch';
@@ -51,6 +56,8 @@ import { useWristOverlaySettingsStore } from '../settings/wristOverlay';
 import { watchState } from '../../services/watchState';
 
 import configRepository from '../../services/config';
+
+const AUTO_CLAIM_FREE_ITEMS_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export const useNotificationStore = defineStore('Notification', () => {
     const { t } = useI18n();
@@ -104,6 +111,8 @@ export const useNotificationStore = defineStore('Notification', () => {
         listings: []
     });
     const shownFreeListingIds = new Set();
+    let freeStoreCheckPromise = null;
+    let autoClaimFreeItemsTimer = null;
 
     const friendNotifications = computed(() =>
         notificationTable.value.data.filter((n) => getNotificationCategory(n.type) === 'friend')
@@ -151,6 +160,7 @@ export const useNotificationStore = defineStore('Notification', () => {
             if (isLoggedIn) {
                 initNotifications();
             }
+            updateFreeStoreAutoClaimSchedule();
         },
         { flush: 'sync' }
     );
@@ -176,6 +186,25 @@ export const useNotificationStore = defineStore('Notification', () => {
             }
         }
     );
+
+    watch(
+        () => notificationsSettingsStore.autoClaimFreeStoreItems,
+        () => updateFreeStoreAutoClaimSchedule()
+    );
+
+    function updateFreeStoreAutoClaimSchedule() {
+        if (autoClaimFreeItemsTimer) {
+            clearInterval(autoClaimFreeItemsTimer);
+            autoClaimFreeItemsTimer = null;
+        }
+        if (!watchState.isLoggedIn || !notificationsSettingsStore.autoClaimFreeStoreItems) {
+            return;
+        }
+        void checkFreeStoreItems();
+        autoClaimFreeItemsTimer = setInterval(() => {
+            void checkFreeStoreItems();
+        }, AUTO_CLAIM_FREE_ITEMS_INTERVAL_MS);
+    }
 
     async function init() {
         notificationTable.value.filters[0].value = JSON.parse(
@@ -1181,26 +1210,22 @@ export const useNotificationStore = defineStore('Notification', () => {
         return productIds.length > 0 && productIds.every((id) => userStore.ownedProductIds.has(id));
     }
 
-    function isListingInBundle(listing, listings) {
-        const productIds = listing.productIds ?? [];
-        if (productIds.length === 0) {
-            return false;
-        }
-        for (const other of listings.values()) {
-            const bundleProductIds = other.productIds ?? [];
-            if (
-                other.id !== listing.id &&
-                bundleProductIds.length > productIds.length &&
-                productIds.every((id) => bundleProductIds.includes(id))
-            ) {
-                return true;
-            }
-        }
-        return false;
+    function checkFreeStoreItems() {
+        if (freeStoreCheckPromise) return freeStoreCheckPromise;
+        freeStoreCheckPromise = runFreeStoreItemCheck().finally(() => {
+            freeStoreCheckPromise = null;
+        });
+        return freeStoreCheckPromise;
     }
 
-    async function checkFreeStoreItems() {
-        if (!notificationsSettingsStore.freeStoreItemNotifications) {
+    async function runFreeStoreItemCheck() {
+        if (
+            !shouldCheckFreeStoreItems({
+                isLoggedIn: watchState.isLoggedIn,
+                notificationEnabled: notificationsSettingsStore.freeStoreItemNotifications,
+                autoClaimEnabled: notificationsSettingsStore.autoClaimFreeStoreItems
+            })
+        ) {
             return;
         }
         let shelves;
@@ -1223,32 +1248,37 @@ export const useNotificationStore = defineStore('Notification', () => {
             return;
         }
         const failedListingIds = await getFailedFreeListingIds();
-        const freeListings = new Map();
-        for (const shelf of shelves) {
-            for (const listing of shelf.listings ?? []) {
-                if (
-                    listing.active &&
-                    !getEffectiveListingPrice(listing) &&
-                    !isListingOwned(listing) &&
-                    !shownFreeListingIds.has(listing.id) &&
-                    !failedListingIds.has(listing.id)
-                ) {
-                    freeListings.set(listing.id, {
-                        ...listing,
-                        displayName: replaceBioSymbols(listing.displayName)
-                    });
-                }
-            }
-        }
-        for (const listing of freeListings.values()) {
-            shownFreeListingIds.add(listing.id);
-        }
-        const newListings = Array.from(freeListings.values()).filter(
-            (listing) => !isListingInBundle(listing, freeListings)
-        );
+        const autoClaim = notificationsSettingsStore.autoClaimFreeStoreItems && watchState.isLoggedIn;
+        const newListings = selectFreeStoreListings({
+            shelves,
+            getEffectivePrice: getEffectiveListingPrice,
+            isOwned: isListingOwned,
+            failedListingIds,
+            shownListingIds: shownFreeListingIds,
+            excludeShown: !autoClaim
+        }).map((listing) => ({
+            ...listing,
+            displayName: replaceBioSymbols(listing.displayName)
+        }));
         if (newListings.length === 0) {
             return;
         }
+        if (autoClaim) {
+            const { claimed, failedListingIds: claimFailures } = await claimFreeStoreListings(
+                newListings,
+                marketplaceRequest.purchaseListing
+            );
+            await addFailedFreeListingIds(claimFailures);
+            if (claimed > 0) {
+                toast.success(t('dialog.free_store_item_dialog.auto_claim_success', { count: claimed }));
+                await userStore.getAllProductPurchases();
+            }
+            if (claimFailures.length > 0) {
+                toast.warning(t('dialog.free_store_item_dialog.auto_claim_failed', { count: claimFailures.length }));
+            }
+            return;
+        }
+        for (const listing of newListings) shownFreeListingIds.add(listing.id);
         const dialog = freeStoreItemDialog.value;
         if (dialog.visible) {
             dialog.listings.push(...newListings);
