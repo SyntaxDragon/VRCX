@@ -19,6 +19,7 @@ import { useVrStore } from '../stores/vr';
 import { useWorldStore } from '../stores/world';
 
 import configRepository from '../services/config';
+import { CRASH_INCIDENT_PREFIX } from '../services/crashInvestigator';
 
 /**
  * Runs shared side effects when game running state changes.
@@ -52,7 +53,7 @@ export async function runGameRunningChangedFlow(isGameRunning) {
         userStore.markCurrentUserGameStopped();
         instanceStore.removeAllQueuedInstances();
         runAutoVRChatCacheManagementFlow();
-        runCheckIfGameCrashedFlow();
+        await runCheckIfGameCrashedFlow();
         updateLoopStore.setIpcTimeout(0);
         addAvatarWearTime(userStore.currentUser.currentAvatar);
     }
@@ -152,38 +153,43 @@ export async function runDeleteVRChatCacheFlow(ref) {
 }
 
 /**
- * Checks if VRChat crashed and attempts to relaunch.
+ * Checks if VRChat stopped abnormally, records a local incident, and optionally relaunches.
  */
-export function runCheckIfGameCrashedFlow() {
+export async function runCheckIfGameCrashedFlow() {
     const advancedSettingsStore = useAdvancedSettingsStore();
     const locationStore = useLocationStore();
     const gameStore = useGameStore();
+    const gameLogStore = useGameLogStore();
 
-    if (!advancedSettingsStore.relaunchVRChatAfterCrash) {
+    const closedGracefully = await AppApi.VrcClosedGracefully();
+    if (closedGracefully) {
         return;
     }
     const { location } = locationStore.lastLocation;
-    AppApi.VrcClosedGracefully().then((result) => {
-        if (result || !isRealInstance(location)) {
-            return;
-        }
-        // check if relaunched less than 2mins ago (prevent crash loop)
-        if (
-            gameStore.state.lastCrashedTime &&
-            new Date().getTime() - gameStore.state.lastCrashedTime.getTime() < 120_000
-        ) {
-            console.log('VRChat was recently crashed, not relaunching');
-            return;
-        }
-        gameStore.setLastCrashedTime(new Date());
-        // wait a bit for SteamVR to potentially close before deciding to relaunch
-        let restartDelay = 8000;
-        if (gameStore.isGameNoVR) {
-            // wait for game to close before relaunching
-            restartDelay = 2000;
-        }
-        setTimeout(() => runRestartCrashedGameFlow(location), restartDelay);
-    });
+    const now = new Date();
+    // Prevent duplicate markers and restart loops when process polling briefly flaps.
+    if (gameStore.state.lastCrashedTime && now.getTime() - gameStore.state.lastCrashedTime.getTime() < 120_000) {
+        console.log('VRChat was recently crashed, not recording another incident');
+        return;
+    }
+    gameStore.setLastCrashedTime(now);
+
+    const entry = {
+        created_at: now.toJSON(),
+        type: 'Event',
+        data: CRASH_INCIDENT_PREFIX
+    };
+    const persistedEntry = await database.addGamelogEventToDatabase(entry);
+    if (persistedEntry) {
+        gameLogStore.addGameLog(persistedEntry);
+    }
+
+    if (!advancedSettingsStore.relaunchVRChatAfterCrash || !isRealInstance(location)) {
+        return;
+    }
+    // Wait a bit for SteamVR to potentially close before deciding to relaunch.
+    const restartDelay = gameStore.isGameNoVR ? 2000 : 8000;
+    setTimeout(() => runRestartCrashedGameFlow(location), restartDelay);
 }
 
 /**

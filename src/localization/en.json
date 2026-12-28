@@ -697,6 +697,39 @@
         },
         "tools": {
             "header": "Tools",
+            "crash_investigator": {
+                "title": "Crash & Performance Investigator",
+                "description": "Review abnormal VRChat exits and nearby local log signals",
+                "days": "Last {count} days",
+                "all_confidence": "All confidence levels",
+                "confidence": {
+                    "high": "Strong signal",
+                    "medium": "Some signals",
+                    "low": "Limited evidence"
+                },
+                "refresh": "Refresh",
+                "local_only": "Analyzed locally on this device",
+                "disclaimer": "This view shows events that happened near an abnormal exit. Temporal proximity does not prove that a world, resource, avatar, or person caused the crash.",
+                "load_error": "The local crash evidence could not be loaded.",
+                "retry": "Try again",
+                "empty_title": "No abnormal exits recorded",
+                "empty_description": "New abnormal VRChat exits will appear here. Older exits are shown when VRCX previously recorded an automatic crash restart.",
+                "unknown_world": "Unknown location",
+                "warning_count": "{count} warnings",
+                "resource_count": "{count} resource loads",
+                "incident_details": "Incident details",
+                "last_location": "Last known location",
+                "timeline": "Correlated timeline",
+                "no_evidence": "No related warning or activity signals were found in the available local logs.",
+                "evidence": {
+                    "warning_memory": "Memory warning",
+                    "warning_graphics": "Graphics warning",
+                    "warning_performance": "Performance warning",
+                    "resource_burst": "{count} resource loads within {seconds} seconds",
+                    "world_change": "World entered shortly before exit",
+                    "join_activity": "{count} player joins in the analysis window"
+                }
+            },
             "group": {
                 "header": "Group",
                 "calendar": "Calendar",

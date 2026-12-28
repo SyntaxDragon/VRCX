@@ -231,6 +231,9 @@ namespace VRCX
                     }
 
                     var offset = 34;
+                    if (ParsePerformanceWarning(fileInfo, line, offset))
+                        continue;
+
                     if (line[offset] == '[')
                     {
                         if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
@@ -1220,6 +1223,33 @@ namespace VRCX
                 ConvertLogTimeToISO8601(line),
                 "resource-load-string",
                 stringData
+            });
+            return true;
+        }
+
+        private bool ParsePerformanceWarning(FileInfo fileInfo, string line, int offset)
+        {
+            // Keep this intentionally narrow: these are diagnostic signals, not proof of crash causation.
+            var message = line.Substring(offset);
+            if (!message.Contains("out of memory", StringComparison.OrdinalIgnoreCase) &&
+                !message.Contains("low memory", StringComparison.OrdinalIgnoreCase) &&
+                !message.Contains("could not allocate", StringComparison.OrdinalIgnoreCase) &&
+                !message.Contains("allocation failed", StringComparison.OrdinalIgnoreCase) &&
+                !message.Contains("graphics device", StringComparison.OrdinalIgnoreCase) &&
+                !message.Contains("device removed", StringComparison.OrdinalIgnoreCase) &&
+                !(message.Contains("d3d11", StringComparison.OrdinalIgnoreCase) &&
+                  message.Contains("failed", StringComparison.OrdinalIgnoreCase)))
+                return false;
+
+            if (message.Length > 500)
+                message = message.Substring(0, 500);
+
+            AppendLog(new[]
+            {
+                fileInfo.Name,
+                ConvertLogTimeToISO8601(line),
+                "event",
+                $"Performance warning: {message}"
             });
             return true;
         }
