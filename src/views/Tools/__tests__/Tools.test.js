@@ -114,6 +114,18 @@ describe('Tools.vue', () => {
         expect(push).toHaveBeenCalledWith({ name: 'gallery' });
     });
 
+    test('clicking session scrapbook tool navigates to the scrapbook', async () => {
+        const wrapper = mount(Tools);
+        await flushPromises();
+
+        const scrapbookItem = findToolItemByTitle(wrapper, 'view.tools.scrapbook.title');
+
+        expect(scrapbookItem).toBeTruthy();
+        await scrapbookItem.trigger('click');
+
+        expect(push).toHaveBeenCalledWith({ name: 'session-scrapbook' });
+    });
+
     test('toggle category persists collapsed state', async () => {
         const wrapper = mount(Tools);
         await flushPromises();

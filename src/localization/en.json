@@ -696,6 +696,29 @@
             }
         },
         "tools": {
+            "scrapbook": {
+                "title": "Session Scrapbook",
+                "description": "Turn completed VRChat sessions into a private timeline of worlds, people, photos, and media.",
+                "session_title": "Session title",
+                "world_timeline": "World timeline",
+                "people": "People encountered",
+                "media": "Played media",
+                "photos": "Session photos",
+                "notes": "Notes",
+                "notes_placeholder": "What made this session memorable?",
+                "local_only": "Titles and notes stay in your local VRCX database.",
+                "save": "Save",
+                "saved": "Scrapbook notes saved",
+                "copy_markdown": "Copy Markdown",
+                "markdown_copied": "Session copied as Markdown",
+                "find_photos": "Find photos",
+                "refresh_photos": "Refresh photos",
+                "scanning_photos": "Scanning screenshot metadata…",
+                "no_photos": "No timestamped photos were found for this session.",
+                "photo_error": "Could not scan session photos",
+                "load_error": "The local game log could not be loaded.",
+                "retry": "Try again"
+            },
             "header": "Tools",
             "group": {
                 "header": "Group",
