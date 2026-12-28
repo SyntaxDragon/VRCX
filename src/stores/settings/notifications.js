@@ -99,6 +99,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     const notificationTTSNickName = ref(false);
     const inventoryBundleNotifications = ref(true);
     const freeStoreItemNotifications = ref(true);
+    const autoClaimFreeStoreItems = ref(false);
     const sharedFeedFilters = ref({
         noty: {
             Location: 'Off',
@@ -218,6 +219,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             notificationTTSNickNameConfig,
             inventoryBundleNotificationsConfig,
             freeStoreItemNotificationsConfig,
+            autoClaimFreeStoreItemsConfig,
             sharedFeedFiltersConfig,
             notificationTTSVoiceConfig,
             notificationPositionConfig,
@@ -240,6 +242,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             configRepository.getBool('VRCX_notificationTTSNickName', false),
             configRepository.getBool('VRCX_inventoryBundleNotifications', true),
             configRepository.getBool('VRCX_freeStoreItemNotifications', true),
+            configRepository.getBool('VRCX_autoClaimFreeStoreItems', false),
             configRepository.getString('sharedFeedFilters', JSON.stringify(sharedFeedFiltersDefaults)),
             configRepository.getString('VRCX_notificationTTSVoice', '0'),
             configRepository.getString('VRCX_notificationPosition', 'topCenter'),
@@ -262,6 +265,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         notificationTTSNickName.value = notificationTTSNickNameConfig;
         inventoryBundleNotifications.value = inventoryBundleNotificationsConfig;
         freeStoreItemNotifications.value = freeStoreItemNotificationsConfig;
+        autoClaimFreeStoreItems.value = autoClaimFreeStoreItemsConfig;
         sharedFeedFilters.value = JSON.parse(sharedFeedFiltersConfig);
         notificationTTSVoice.value = Number(notificationTTSVoiceConfig);
         TTSvoices.value = speechSynthesis.getVoices();
@@ -452,6 +456,10 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     function setFreeStoreItemNotifications() {
         freeStoreItemNotifications.value = !freeStoreItemNotifications.value;
         configRepository.setBool('VRCX_freeStoreItemNotifications', freeStoreItemNotifications.value);
+    }
+    function setAutoClaimFreeStoreItems() {
+        autoClaimFreeStoreItems.value = !autoClaimFreeStoreItems.value;
+        configRepository.setBool('VRCX_autoClaimFreeStoreItems', autoClaimFreeStoreItems.value);
     }
     /**
      * @param {boolean} queueReadyAlarm
@@ -653,6 +661,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         notificationTTSNickName,
         inventoryBundleNotifications,
         freeStoreItemNotifications,
+        autoClaimFreeStoreItems,
         sharedFeedFilters,
         isTestTTSVisible,
         notificationTTSVoice,
@@ -680,6 +689,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         setNotificationTTSNickName,
         setInventoryBundleNotifications,
         setFreeStoreItemNotifications,
+        setAutoClaimFreeStoreItems,
         getTTSVoiceName,
         changeTTSVoice,
         saveNotificationTTS,
