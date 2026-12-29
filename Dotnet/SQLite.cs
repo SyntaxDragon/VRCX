@@ -4,6 +4,7 @@ using System.Data.SQLite;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace VRCX
@@ -13,6 +14,7 @@ namespace VRCX
         public static SQLite Instance;
         private readonly ReaderWriterLockSlim m_ConnectionLock;
         private SQLiteConnection m_Connection;
+        private string m_DataSource = string.Empty;
 
         static SQLite()
         {
@@ -34,6 +36,7 @@ namespace VRCX
             if (!string.IsNullOrEmpty(jsonDataSource))
                 dataSource = jsonDataSource;
 
+            m_DataSource = dataSource;
             m_Connection = new SQLiteConnection($"Data Source=\"{dataSource}\";Version=3;PRAGMA locking_mode=NORMAL;PRAGMA busy_timeout=5000;PRAGMA journal_mode=WAL;PRAGMA optimize=0x10002;", true);
 
             m_Connection.Open();
@@ -78,6 +81,66 @@ namespace VRCX
                     result.Add(values);
                 }
                 return result.ToArray();
+            }
+            finally
+            {
+                m_ConnectionLock.ExitReadLock();
+            }
+        }
+
+        public string ExecuteReadOnlyQueryJson(string sql, int maxRows = 500)
+        {
+            if (string.IsNullOrWhiteSpace(sql))
+                throw new ArgumentException("Query cannot be empty.", nameof(sql));
+
+            var query = sql.Trim();
+            if (query.EndsWith(';'))
+                query = query[..^1].TrimEnd();
+            if (query.Contains(';'))
+                throw new ArgumentException("Only one SQL statement can be executed at a time.", nameof(sql));
+
+            var queryWithoutLeadingComments = Regex.Replace(
+                query,
+                @"\A(?:\s|--[^\r\n]*(?:\r?\n|\z)|/\*.*?\*/)*",
+                string.Empty,
+                RegexOptions.Singleline
+            );
+            if (!Regex.IsMatch(queryWithoutLeadingComments, @"\A(?:SELECT|WITH|EXPLAIN\s+QUERY\s+PLAN)\b", RegexOptions.IgnoreCase))
+                throw new ArgumentException("Only read-only SELECT, WITH, and EXPLAIN QUERY PLAN statements are allowed.", nameof(sql));
+
+            maxRows = Math.Clamp(maxRows, 1, 5000);
+            m_ConnectionLock.EnterReadLock();
+            try
+            {
+                using var connection = new SQLiteConnection($"Data Source=\"{m_DataSource}\";Version=3;Read Only=True;PRAGMA busy_timeout=5000;", true);
+                connection.Open();
+                using var command = new SQLiteCommand(query, connection);
+                using var reader = command.ExecuteReader();
+
+                var columns = new string[reader.FieldCount];
+                for (var i = 0; i < reader.FieldCount; i++)
+                    columns[i] = reader.GetName(i);
+
+                var rows = new List<object?[]>();
+                var truncated = false;
+                while (reader.Read())
+                {
+                    if (rows.Count >= maxRows)
+                    {
+                        truncated = true;
+                        break;
+                    }
+
+                    var values = new object?[reader.FieldCount];
+                    for (var i = 0; i < reader.FieldCount; i++)
+                    {
+                        var value = reader.GetValue(i);
+                        values[i] = value is DBNull ? null : value;
+                    }
+                    rows.Add(values);
+                }
+
+                return JsonSerializer.Serialize(new { columns, rows, truncated, maxRows });
             }
             finally
             {

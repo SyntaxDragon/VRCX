@@ -356,6 +356,12 @@
                 <template #Instances>
                     <WorldDialogInstancesTab />
                 </template>
+                <template #Photos>
+                    <WorldDialogPhotosTab
+                        ref="photosTabRef"
+                        :world-id="worldDialog.id"
+                        :world-name="worldDialog.ref.name" />
+                </template>
                 <template #Store>
                     <WorldDialogStoreTab ref="storeTabRef" />
                 </template>
@@ -466,6 +472,7 @@
     import ImageCropDialog from '../ImageCropDialog.vue';
     import WorldDialogInfo from './WorldDialogInfo.vue';
     import WorldDialogInstancesTab from './WorldDialogInstancesTab.vue';
+    import WorldDialogPhotosTab from './WorldDialogPhotosTab.vue';
     import WorldDialogStoreTab from './WorldDialogStoreTab.vue';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
 
@@ -525,12 +532,14 @@
 
     const worldDialogTabs = computed(() => [
         { value: 'Instances', label: t('dialog.world.instances.header') },
+        { value: 'Photos', label: t('dialog.world.photos.header') },
         ...(worldDialog.value.ref.storeId ? [{ value: 'Store', label: t('dialog.world.store.header') }] : []),
         { value: 'JSON', label: t('dialog.world.json.header') }
     ]);
 
     /** @type {import('vue').Ref<any>} */
     const treeData = ref({});
+    const photosTabRef = ref(null);
     const storeTabRef = ref(null);
     const imageError = ref(false);
 
@@ -565,7 +574,9 @@
      */
     function handleWorldDialogTab(tabName) {
         worldDialog.value.lastActiveTab = tabName;
-        if (tabName === 'Store') {
+        if (tabName === 'Photos') {
+            photosTabRef.value?.loadPhotos();
+        } else if (tabName === 'Store') {
             storeTabRef.value?.getWorldListings();
         } else if (tabName === 'JSON') {
             refreshWorldDialogTreeData();

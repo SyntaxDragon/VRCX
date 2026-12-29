@@ -213,12 +213,6 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         sentryErrorReporting.value = sentryErrorReportingConfig === 'true';
 
         handleSetAppLauncherSettings();
-
-        setTimeout(() => {
-            if (VRCXUpdaterStore.branch === 'Nightly' && sentryErrorReportingConfig === '') {
-                checkSentryConsent();
-            }
-        }, 2000);
     }
 
     initAdvancedSettings();
@@ -541,34 +535,6 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
     async function setVrcRegistryAskRestore() {
         vrcRegistryAskRestore.value = !vrcRegistryAskRestore.value;
         await configRepository.setBool('VRCX_vrcRegistryAskRestore', vrcRegistryAskRestore.value);
-    }
-
-    async function checkSentryConsent() {
-        modalStore
-            .confirm({
-                description: t('view.settings.advanced.advanced.anonymous_error_reporting.consent_description'),
-                title: t('view.settings.advanced.advanced.anonymous_error_reporting.consent_title')
-            })
-            .then(async ({ ok }) => {
-                if (!ok) return;
-                modalStore
-                    .confirm({
-                        description: t(
-                            'view.settings.advanced.advanced.anonymous_error_reporting.enabled_restart_description'
-                        ),
-                        title: t('confirm.restart_required_title'),
-                        confirmText: t('confirm.restart_now'),
-                        cancelText: t('confirm.restart_later')
-                    })
-                    .then(async ({ ok }) => {
-                        if (!ok) return;
-
-                        sentryErrorReporting.value = true;
-                        configRepository.setBool('VRCX_SentryEnabled', true);
-
-                        VRCXUpdaterStore.restartVRCX(false);
-                    });
-            });
     }
 
     async function setSentryErrorReporting() {
@@ -1016,7 +982,6 @@ export const useAdvancedSettingsStore = defineStore('AdvancedSettings', () => {
         setVrcRegistryAutoBackup,
         setVrcRegistryAskRestore,
         setSentryErrorReporting,
-        checkSentryConsent,
         askDeleteAllScreenshotMetadata
     };
 });

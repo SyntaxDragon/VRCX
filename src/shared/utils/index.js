@@ -32,3 +32,4 @@ export * from './instanceTransforms';
 export * from './cacheUtils';
 export * from './notificationTransforms';
 export * from './discordPresence';
+export * from './difference';

@@ -71,6 +71,37 @@ const feed = {
         return rowId ? { ...entry, rowId } : undefined;
     },
 
+    async getBioHistory(userId, limit = 100) {
+        if (!userId) return [];
+
+        const history = [];
+        const seen = new Set();
+        await sqliteService.execute(
+            (dbRow) => {
+                const addBio = (bio, previous) => {
+                    const value = String(bio ?? '');
+                    if (seen.has(value)) return;
+                    seen.add(value);
+                    history.push({
+                        id: `${dbRow[0]}:${previous ? 'previous' : 'current'}`,
+                        bio: value,
+                        createdAt: dbRow[1],
+                        previous
+                    });
+                };
+
+                addBio(dbRow[2], false);
+                addBio(dbRow[3], true);
+            },
+            `SELECT id, created_at, bio, previous_bio FROM ${dbVars.userPrefix}_feed_bio WHERE user_id = @user_id ORDER BY created_at DESC, id DESC LIMIT @limit`,
+            {
+                '@user_id': userId,
+                '@limit': limit
+            }
+        );
+        return history;
+    },
+
     async addAvatarToDatabase(entry) {
         const rowId = await sqliteService.executeInsert(
             `INSERT OR IGNORE INTO ${dbVars.userPrefix}_feed_avatar (created_at, user_id, display_name, owner_id, avatar_name, current_avatar_image_url, current_avatar_thumbnail_image_url, previous_current_avatar_image_url, previous_current_avatar_thumbnail_image_url) VALUES (@created_at, @user_id, @display_name, @owner_id, @avatar_name, @current_avatar_image_url, @current_avatar_thumbnail_image_url, @previous_current_avatar_image_url, @previous_current_avatar_thumbnail_image_url)`,

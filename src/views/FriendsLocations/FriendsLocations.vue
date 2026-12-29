@@ -13,6 +13,17 @@
                     v-model="searchTerm"
                     class="friend-view__search"
                     :placeholder="t('view.friends_locations.search_placeholder')" />
+                <TooltipWrapper :content="t('view.friends_locations.refresh_instance_info')" side="top">
+                    <Button
+                        class="rounded-full"
+                        size="icon"
+                        variant="ghost"
+                        :aria-label="t('view.friends_locations.refresh_instance_info')"
+                        :disabled="refreshingInstances"
+                        @click="refreshInstances">
+                        <RefreshCw :class="{ 'animate-spin': refreshingInstances }" />
+                    </Button>
+                </TooltipWrapper>
                 <TooltipWrapper :content="t('view.charts.instance_activity.settings.header')" side="top">
                     <div>
                         <Popover>
@@ -153,7 +164,7 @@
 <script setup>
     import { useResizeObserver } from '@vueuse/core';
     import { computed, nextTick, onBeforeMount, onMounted, reactive, ref, watch } from 'vue';
-    import { ChevronDown, Loader2, Settings } from 'lucide-vue-next';
+    import { ChevronDown, Loader2, RefreshCw, Settings } from 'lucide-vue-next';
     import { Field, FieldContent, FieldLabel } from '@/components/ui/field';
     import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
     import { Button } from '@/components/ui/button';
@@ -169,6 +180,7 @@
     import { Switch } from '../../components/ui/switch';
     import { getFriendsLocations } from '../../shared/utils/location.js';
     import { debounce, getFriendsSortFunction } from '../../shared/utils';
+    import { refreshInstancePlayerCount } from '../../coordinators/instanceCoordinator';
 
     import FriendLocationCard from './components/FriendsLocationsCard.vue';
     import configRepository from '../../services/config.js';
@@ -864,6 +876,27 @@
     const getRowItems = (row) => (row && Array.isArray(row.items) ? row.items : []);
     const getRowInstanceId = (row) => (row && row.type === 'header' ? row.instanceId : '');
     const getRowCount = (row) => (row && row.type === 'header' ? row.count : 0);
+    const refreshingInstances = ref(false);
+
+    async function refreshInstances() {
+        if (refreshingInstances.value) return;
+
+        const locations = new Set();
+        for (const row of virtualRows.value) {
+            if (row.type === 'header' && row.instanceId) locations.add(row.instanceId);
+            for (const card of getRowItems(row)) {
+                const location = card.friend?.ref?.location;
+                if (location) locations.add(location);
+            }
+        }
+
+        refreshingInstances.value = true;
+        try {
+            await Promise.allSettled([...locations].map((location) => refreshInstancePlayerCount(location)));
+        } finally {
+            refreshingInstances.value = false;
+        }
+    }
 
     watch([searchTerm, activeSegment], () => {
         scheduleVirtualMeasure({ updateGridWidth: true });

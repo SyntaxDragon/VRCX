@@ -206,6 +206,20 @@
         "refresh_tooltip": "Refresh friends",
         "groups": "Groups",
         "friends": "Friends",
+        "group_instances": {
+            "search_placeholder": "Filter group instances…",
+            "sort_label": "Sort group instances",
+            "sort_in_game": "In-game priority",
+            "sort_name": "Group name",
+            "sort_players": "Player count",
+            "access_label": "Instance access",
+            "access_all": "All access",
+            "access_public": "Group Public",
+            "access_plus": "Group+",
+            "access_members": "Group members",
+            "visible_count": "{count} visible instances",
+            "no_results": "No group instances match these filters."
+        },
         "me": "ME",
         "favorite": "FAVORITES",
         "same_instance": "SAME INSTANCE",
@@ -302,6 +316,7 @@
             "active": "Active",
             "offline": "Offline",
             "search_placeholder": "Search friends",
+            "refresh_instance_info": "Refresh instance information",
             "spacing": "Spacing",
             "scale": "Scale",
             "separate_same_instance_friends": "Separate Same Instance Friends",
@@ -693,6 +708,20 @@
                 },
                 "no_friend_data": "No friend visit data",
                 "friend_visits": "{count} visits"
+            },
+            "two_person_relationship": {
+                "tab_label": "Shared Instance History",
+                "header": "Shared Instance History",
+                "description": "Shows periods when both selected friends were observed in the same instance. This is inferred only from local VRCX game and friend-location history, so missing logs or private locations can leave gaps.",
+                "select_first": "Select first friend",
+                "select_second": "Select second friend",
+                "select_two": "Select two friends to compare",
+                "search": "Search friends",
+                "swap": "Swap friends",
+                "refresh": "Refresh",
+                "total_time": "total shared time",
+                "sessions": "shared sessions",
+                "load_error": "Could not load shared instance history"
             }
         },
         "tools": {
@@ -807,6 +836,26 @@
                 "launch_options_description": "Edit VRChat launch options",
                 "registry_backup": "VRChat Registry Backup",
                 "registry_backup_description": "Create or restore a VRChat registry backup"
+            },
+            "database": {
+                "header": "Database Explorer",
+                "description": "Browse tables and run read-only SQL queries against the VRCX database",
+                "read_only": "Read only",
+                "search_schema": "Search tables and views",
+                "columns": "Columns",
+                "query": "SQL query",
+                "query_shortcut": "Ctrl+Enter to run",
+                "query_placeholder": "SELECT * FROM table_name LIMIT 100",
+                "safety_hint": "Only SELECT, WITH, and EXPLAIN QUERY PLAN statements are allowed.",
+                "row_limit": "Max rows",
+                "run": "Run",
+                "query_failed": "Query failed",
+                "results": "Results",
+                "row_count": "{count} rows",
+                "truncated": "Limited to {count}",
+                "export_csv": "Export CSV",
+                "no_rows": "The query returned no columns or rows.",
+                "select_or_query": "Select a table or run a query to view its data."
             },
             "marketplace": {
                 "header": "Marketplace",
@@ -1582,6 +1631,14 @@
                 "unknown_avatar": "Unknown Avatar",
                 "represented_group": "Represented Group",
                 "bio": "Bio",
+                "bio_history": "Bio History",
+                "select_bio": "Select bio",
+                "no_cached_bios": "No older cached bios",
+                "compared_with_current_bio": "Compared with current bio",
+                "bio_before_date": "Before {date}",
+                "bio_on_date": "On {date}",
+                "removed": "Removed",
+                "added": "Added",
                 "last_seen": "Last Seen",
                 "join_count": "Join Count",
                 "time_together": "Time Together",
@@ -1801,6 +1858,16 @@
                 "capacity_count": "Capacity {count} ({max})",
                 "refresh_instance_info": "Refresh Instance Info",
                 "instance_creator": "Instance Creator"
+            },
+            "photos": {
+                "header": "Local Photos",
+                "count": "{count} photos found on this device",
+                "refresh": "Refresh",
+                "scanning": "Scanning screenshot metadata…",
+                "load_error": "Local photos could not be loaded.",
+                "retry": "Try Again",
+                "empty": "No local photos found for this world.",
+                "empty_hint": "Photos appear here when their embedded metadata contains this world ID."
             },
             "info": {
                 "header": "Info",

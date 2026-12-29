@@ -126,6 +126,18 @@ describe('Tools.vue', () => {
         expect(push).toHaveBeenCalledWith({ name: 'session-scrapbook' });
     });
 
+    test('clicking database explorer navigates to the read-only query tool', async () => {
+        const wrapper = mount(Tools);
+        await flushPromises();
+
+        const databaseItem = findToolItemByTitle(wrapper, 'view.tools.database.header');
+
+        expect(databaseItem).toBeTruthy();
+        await databaseItem.trigger('click');
+
+        expect(push).toHaveBeenCalledWith({ name: 'database-explorer' });
+    });
+
     test('toggle category persists collapsed state', async () => {
         const wrapper = mount(Tools);
         await flushPromises();

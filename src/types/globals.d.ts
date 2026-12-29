@@ -112,6 +112,7 @@ declare global {
     const SQLite: {
         Execute: (sql: string, args: string) => Promise<any[]>;
         ExecuteJson: (sql: string, args: string) => Promise<string>;
+        ExecuteReadOnlyQueryJson: (sql: string, maxRows: number) => Promise<string>;
         ExecuteNonQuery: (sql: string, args: string) => Promise<Number>;
         ExecuteInsert: (sql: string, args: string) => Promise<Number>;
     };

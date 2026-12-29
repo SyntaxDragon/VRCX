@@ -72,6 +72,19 @@
                                                     currentUser.statusDescription
                                                 }}</span>
                                             </div>
+                                            <TooltipWrapper
+                                                v-if="currentUser.homeLocation"
+                                                side="bottom"
+                                                :content="t('dialog.user.info.home_location')">
+                                                <Button
+                                                    class="ml-1 flex-none rounded-full"
+                                                    variant="outline"
+                                                    size="icon-sm"
+                                                    :aria-label="t('dialog.user.info.home_location')"
+                                                    @click.stop="openHomeWorldInstanceDialog">
+                                                    <House />
+                                                </Button>
+                                            </TooltipWrapper>
                                         </div>
                                     </ContextMenuTrigger>
                                     <ContextMenuContent>
@@ -207,12 +220,13 @@
         </div>
         <BackToTop :virtualizer="virtualizer" :target="scrollViewportRef" :tooltip="false" />
         <EditProfileDialog :edit-profile-dialog="editProfileDialog" />
+        <NewInstanceDialog :new-instance-dialog-location-tag="newInstanceDialogLocationTag" />
     </div>
 </template>
 
 <script setup>
     import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
-    import { ChevronDown, Clock, User } from 'lucide-vue-next';
+    import { ChevronDown, Clock, House, User } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
@@ -255,6 +269,9 @@
     import FriendItem from './FriendItem.vue';
     import Location from '../../../components/Location.vue';
     import EditProfileDialog from '../../../components/dialogs/UserDialog/EditProfileDialog.vue';
+    import NewInstanceDialog from '../../../components/dialogs/NewInstanceDialog/NewInstanceDialog.vue';
+    import { Button } from '../../../components/ui/button';
+    import TooltipWrapper from '../../../components/ui/tooltip/TooltipWrapper.vue';
     import configRepository from '../../../services/config';
     import { useStatusPresets } from '../../../components/dialogs/UserDialog/composables/useStatusPresets';
 
@@ -281,6 +298,7 @@
     const userStore = useUserStore();
     const { showSendBoopDialog, showEditProfileDialog } = userStore;
     const launchStore = useLaunchStore();
+    const newInstanceDialogLocationTag = ref('');
     const { favoriteFriendGroups, groupedByGroupKeyFavoriteFriends, localFriendFavorites } =
         storeToRefs(useFavoriteStore());
     const { lastLocation, lastLocationDestination } = storeToRefs(useLocationStore());
@@ -730,6 +748,15 @@
 
     function openEditProfileFromSidebar() {
         showEditProfileDialog();
+    }
+
+    function openHomeWorldInstanceDialog() {
+        const homeLocation = currentUser.value.homeLocation;
+        const worldId = parseLocation(homeLocation).worldId || homeLocation;
+        newInstanceDialogLocationTag.value = '';
+        nextTick(() => {
+            newInstanceDialogLocationTag.value = worldId;
+        });
     }
 
     const canInviteToMyLocation = computed(() => checkCanInvite(lastLocation.value.location));

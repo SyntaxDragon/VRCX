@@ -1,6 +1,7 @@
 import { dbVars } from '../database';
 
 import sqliteService from '../sqlite.js';
+import { buildSharedInstanceHistory } from './relationshipHistory';
 
 const gameLog = {
     async getCrashInvestigatorRows(days = 90) {
@@ -1631,6 +1632,58 @@ const gameLog = {
             }
         );
         return result;
+    },
+
+    /**
+     * Return distinct periods where two users were observed in the same instance.
+     * Data can come from both the local game log and friend-location history;
+     * overlapping duplicate observations are coalesced before comparison.
+     *
+     * @param {string} firstUserId
+     * @param {string} secondUserId
+     * @returns {Promise<{ location: string; start: number; end: number; duration: number }[]>}
+     */
+    async getSharedInstanceHistory(firstUserId, secondUserId) {
+        if (!firstUserId || !secondUserId || firstUserId === secondUserId) return [];
+
+        const sessionsByUser = new Map([
+            [firstUserId, []],
+            [secondUserId, []]
+        ]);
+
+        await sqliteService.execute(
+            (row) => {
+                const sessions = sessionsByUser.get(row[0]);
+                if (!sessions) return;
+                sessions.push({
+                    location: row[1],
+                    leaveAt: row[2],
+                    duration: row[3]
+                });
+            },
+            `SELECT user_id, location, created_at, time
+             FROM gamelog_join_leave
+             WHERE user_id IN (@firstUserId, @secondUserId)
+               AND type = 'OnPlayerLeft'
+               AND time > 0
+             UNION ALL
+             SELECT user_id, previous_location AS location, created_at, time
+             FROM ${dbVars.userPrefix}_feed_gps
+             WHERE user_id IN (@firstUserId, @secondUserId)
+               AND time > 0
+             UNION ALL
+             SELECT user_id, location, created_at, time
+             FROM ${dbVars.userPrefix}_feed_online_offline
+             WHERE user_id IN (@firstUserId, @secondUserId)
+               AND type = 'Offline'
+               AND time > 0`,
+            {
+                '@firstUserId': firstUserId,
+                '@secondUserId': secondUserId
+            }
+        );
+
+        return buildSharedInstanceHistory(sessionsByUser.get(firstUserId), sessionsByUser.get(secondUserId));
     },
 
     async getInstanceJoinHistory() {

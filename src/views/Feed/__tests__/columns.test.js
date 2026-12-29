@@ -18,14 +18,18 @@ vi.mock('../../../coordinators/userCoordinator', () => ({
     showUserDialog: vi.fn()
 }));
 
-vi.mock('../../../shared/utils', () => ({
-    formatDateFilter: (value) => value,
-    getFaviconUrl: () => '',
-    openExternalLink: vi.fn(),
-    replaceBioSymbols: (value) => value,
-    statusClass: (value) => value,
-    timeToText: (value) => value
-}));
+vi.mock('../../../shared/utils', async () => {
+    const { formatDifference } = await import('../../../shared/utils/difference');
+    return {
+        formatDifference,
+        formatDateFilter: (value) => value,
+        getFaviconUrl: () => '',
+        openExternalLink: vi.fn(),
+        replaceBioSymbols: (value) => value,
+        statusClass: (value) => value,
+        timeToText: (value) => value
+    };
+});
 
 vi.mock('../../../components/AvatarInfo.vue', () => ({
     default: 'AvatarInfo'
@@ -54,7 +58,9 @@ vi.mock('lucide-vue-next', () => ({
     ArrowRight: 'ArrowRight',
     ArrowUpDown: 'ArrowUpDown',
     ChevronDown: 'ChevronDown',
-    ChevronRight: 'ChevronRight'
+    ChevronRight: 'ChevronRight',
+    EyeOff: 'EyeOff',
+    Info: 'Info'
 }));
 
 import { columns } from '../columns.jsx';

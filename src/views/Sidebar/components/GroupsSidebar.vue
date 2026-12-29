@@ -1,7 +1,57 @@
 <template>
-    <div ref="scrollRootRef" class="relative h-full">
-        <div ref="scrollViewportRef" class="h-full w-full overflow-auto">
+    <div ref="scrollRootRef" class="relative flex h-full min-h-0 flex-col">
+        <div class="shrink-0 space-y-2 border-b px-1.5 py-2">
+            <Input
+                v-model="filterSettings.search"
+                class="h-8"
+                :placeholder="t('side_panel.group_instances.search_placeholder')"
+                :aria-label="t('side_panel.group_instances.search_placeholder')" />
+            <div class="grid grid-cols-2 gap-2">
+                <Select v-model="filterSettings.sort">
+                    <SelectTrigger size="sm" :aria-label="t('side_panel.group_instances.sort_label')">
+                        <SelectValue :placeholder="t('side_panel.group_instances.sort_label')" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="GROUP_INSTANCE_SORTS.IN_GAME">
+                            {{ t('side_panel.group_instances.sort_in_game') }}
+                        </SelectItem>
+                        <SelectItem :value="GROUP_INSTANCE_SORTS.NAME">
+                            {{ t('side_panel.group_instances.sort_name') }}
+                        </SelectItem>
+                        <SelectItem :value="GROUP_INSTANCE_SORTS.PLAYERS">
+                            {{ t('side_panel.group_instances.sort_players') }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select v-model="filterSettings.accessType">
+                    <SelectTrigger size="sm" :aria-label="t('side_panel.group_instances.access_label')">
+                        <SelectValue :placeholder="t('side_panel.group_instances.access_label')" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem :value="GROUP_INSTANCE_ACCESS_TYPES.ALL">
+                            {{ t('side_panel.group_instances.access_all') }}
+                        </SelectItem>
+                        <SelectItem :value="GROUP_INSTANCE_ACCESS_TYPES.PUBLIC">
+                            {{ t('side_panel.group_instances.access_public') }}
+                        </SelectItem>
+                        <SelectItem :value="GROUP_INSTANCE_ACCESS_TYPES.PLUS">
+                            {{ t('side_panel.group_instances.access_plus') }}
+                        </SelectItem>
+                        <SelectItem :value="GROUP_INSTANCE_ACCESS_TYPES.MEMBERS">
+                            {{ t('side_panel.group_instances.access_members') }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <p class="px-0.5 text-[11px] text-muted-foreground">
+                {{ t('side_panel.group_instances.visible_count', { count: visibleInstanceCount }) }}
+            </p>
+        </div>
+        <div ref="scrollViewportRef" class="min-h-0 w-full flex-1 overflow-auto">
             <div class="px-1.5 py-2.5">
+                <p v-if="virtualRows.length === 0" class="px-2 py-8 text-center text-xs text-muted-foreground">
+                    {{ t('side_panel.group_instances.no_results') }}
+                </p>
                 <div v-if="virtualRows.length" class="relative w-full box-border" :style="virtualContainerStyle">
                     <template v-for="item in virtualItems" :key="String(item.virtualItem.key)">
                         <div
@@ -85,9 +135,11 @@
 </template>
 
 <script setup>
-    import { computed, nextTick, onMounted, ref, watch } from 'vue';
+    import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
     import { ChevronDown, Users } from 'lucide-vue-next';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+    import { Input } from '@/components/ui/input';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
@@ -99,12 +151,21 @@
         ContextMenuItem,
         ContextMenuTrigger
     } from '../../../components/ui/context-menu';
-    import { buildGroupHeaderRow, buildGroupItemRow, estimateGroupRowSize, getGroupId } from '../groupsSidebarUtils';
+    import {
+        buildGroupHeaderRow,
+        buildGroupItemRow,
+        estimateGroupRowSize,
+        filterAndSortGroupInstances,
+        getGroupId,
+        GROUP_INSTANCE_ACCESS_TYPES,
+        GROUP_INSTANCE_SORTS
+    } from '../groupsSidebarUtils';
     import { convertFileUrlToImageUrl, parseLocation } from '../../../shared/utils';
     import { useInviteChecks } from '../../../composables/useInviteChecks';
     import { useAppearanceSettingsStore, useGroupStore, useLaunchStore } from '../../../stores';
     import { showGroupDialog } from '../../../coordinators/groupCoordinator';
     import { instanceRequest } from '../../../api';
+    import configRepository from '../../../services/config';
 
     import BackToTop from '../../../components/BackToTop.vue';
     import Location from '../../../components/Location.vue';
@@ -118,30 +179,37 @@
     const { checkCanInviteSelf } = useInviteChecks();
 
     const groupInstancesCfg = ref({});
+    const filterSettings = reactive({
+        search: '',
+        sort: GROUP_INSTANCE_SORTS.IN_GAME,
+        accessType: GROUP_INSTANCE_ACCESS_TYPES.ALL
+    });
+    const FILTER_SETTINGS_KEY = 'VRCX_groupInstanceSidebarFilters';
+    const validSorts = new Set(Object.values(GROUP_INSTANCE_SORTS));
+    const validAccessTypes = new Set(Object.values(GROUP_INSTANCE_ACCESS_TYPES));
+    const filterSettingsLoaded = ref(false);
     const scrollViewportRef = ref(null);
     const scrollRootRef = ref(null);
 
     const groupedGroupInstances = computed(() => {
-        const groupMap = new Map();
-
-        groupInstances.value.forEach((ref) => {
-            const groupId = ref.group.groupId;
-            if (!groupMap.has(groupId)) {
-                groupMap.set(groupId, []);
-            }
-            groupMap.get(groupId).push(ref);
-
-            if (!groupInstancesCfg.value[ref.group?.groupId]) {
+        const groups = filterAndSortGroupInstances(groupInstances.value, filterSettings, sortGroupInstancesByInGame);
+        for (const group of groups) {
+            const groupId = getGroupId(group);
+            if (!groupInstancesCfg.value[groupId]) {
                 groupInstancesCfg.value = {
-                    [ref.group.groupId]: {
+                    [groupId]: {
                         isCollapsed: false
                     },
                     ...groupInstancesCfg.value
                 };
             }
-        });
-        return Array.from(groupMap.values()).sort(sortGroupInstancesByInGame);
+        }
+        return groups;
     });
+
+    const visibleInstanceCount = computed(() =>
+        groupedGroupInstances.value.reduce((total, group) => total + group.length, 0)
+    );
 
     const buildGroupHeaderRowLocal = (group, index) => buildGroupHeaderRow(group, index, groupInstancesCfg.value);
 
@@ -231,11 +299,32 @@
             });
     }
 
-    onMounted(() => {
+    onMounted(async () => {
+        try {
+            const saved = await configRepository.getObject(FILTER_SETTINGS_KEY, {});
+            filterSettings.search = typeof saved?.search === 'string' ? saved.search : '';
+            filterSettings.sort = validSorts.has(saved?.sort) ? saved.sort : GROUP_INSTANCE_SORTS.IN_GAME;
+            filterSettings.accessType = validAccessTypes.has(saved?.accessType)
+                ? saved.accessType
+                : GROUP_INSTANCE_ACCESS_TYPES.ALL;
+        } catch (cause) {
+            console.error('Failed to load group instance sidebar filters', cause);
+        } finally {
+            filterSettingsLoaded.value = true;
+        }
         nextTick(() => {
             virtualizer.value?.measure?.();
         });
     });
+
+    watch(
+        filterSettings,
+        (value) => {
+            if (!filterSettingsLoaded.value) return;
+            configRepository.setObject(FILTER_SETTINGS_KEY, { ...value });
+        },
+        { deep: true }
+    );
 
     watch(virtualRows, () => {
         nextTick(() => {

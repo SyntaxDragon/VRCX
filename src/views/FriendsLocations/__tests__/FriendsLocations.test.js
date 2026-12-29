@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
     configGetBool: vi.fn(),
     configSetString: vi.fn(),
     configSetBool: vi.fn(),
+    refreshInstancePlayerCount: vi.fn(),
     virtualMeasure: vi.fn()
 }));
 
@@ -103,6 +104,10 @@ vi.mock('../../../shared/utils', () => ({
     getFriendsSortFunction: () => (a, b) => String(a?.displayName ?? '').localeCompare(String(b?.displayName ?? ''))
 }));
 
+vi.mock('../../../coordinators/instanceCoordinator', () => ({
+    refreshInstancePlayerCount: (...args) => mocks.refreshInstancePlayerCount(...args)
+}));
+
 vi.mock('@tanstack/vue-virtual', () => ({
     useVirtualizer: (optionsRef) => ({
         value: {
@@ -122,6 +127,7 @@ vi.mock('@tanstack/vue-virtual', () => ({
 vi.mock('lucide-vue-next', () => ({
     ChevronDown: { template: '<span />' },
     Loader2: { template: '<span />' },
+    RefreshCw: { template: '<span />' },
     Settings: { template: '<span />' }
 }));
 
@@ -247,10 +253,12 @@ describe('FriendsLocations.vue', () => {
         mocks.configGetBool.mockReset();
         mocks.configSetString.mockReset();
         mocks.configSetBool.mockReset();
+        mocks.refreshInstancePlayerCount.mockReset();
         mocks.virtualMeasure.mockReset();
 
         mocks.configGetString.mockImplementation((_key, defaultValue) => Promise.resolve(defaultValue ?? '1'));
         mocks.configGetBool.mockResolvedValue(false);
+        mocks.refreshInstancePlayerCount.mockResolvedValue(null);
     });
 
     test('renders online friend cards after initial settings load', async () => {
@@ -285,6 +293,23 @@ describe('FriendsLocations.vue', () => {
 
         const cards = wrapper.findAll('[data-testid="friend-card"]');
         expect(cards.map((node) => node.text())).toEqual(['Carol']);
+    });
+
+    test('refreshes each visible instance once', async () => {
+        mocks.onlineFriends.value = [
+            makeFriend('usr_1', 'Alice', 'wrld_1:instance'),
+            makeFriend('usr_2', 'Bob', 'wrld_1:instance'),
+            makeFriend('usr_3', 'Carol', 'wrld_2:instance')
+        ];
+        const wrapper = mount(FriendsLocations);
+        await flushSettings();
+
+        await wrapper.get('[aria-label="view.friends_locations.refresh_instance_info"]').trigger('click');
+        await flushSettings();
+
+        expect(mocks.refreshInstancePlayerCount).toHaveBeenCalledTimes(2);
+        expect(mocks.refreshInstancePlayerCount).toHaveBeenCalledWith('wrld_1:instance');
+        expect(mocks.refreshInstancePlayerCount).toHaveBeenCalledWith('wrld_2:instance');
     });
 
     test('persists card scale and same-instance preferences', async () => {

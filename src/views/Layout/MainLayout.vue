@@ -28,7 +28,7 @@
                         <template #default="{ layout }">
                             <ResizablePanel :default-size="mainDefaultSize" :order="1">
                                 <RouterView v-slot="{ Component }">
-                                    <KeepAlive exclude="ChartsInstance, ChartsMutual">
+                                    <KeepAlive exclude="ChartsInstance, ChartsMutual, ChartsTwoPersonRelationship">
                                         <component :is="Component" />
                                     </KeepAlive>
                                 </RouterView>

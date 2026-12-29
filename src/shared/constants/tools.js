@@ -125,6 +125,16 @@ const toolDefinitions = [
         action: { type: 'route', routeName: 'crash-performance-investigator' }
     },
     {
+        key: 'database-explorer',
+        category: 'system',
+        iconKey: 'database',
+        navIcon: 'ri-database-2-line',
+        titleKey: 'view.tools.database.header',
+        descriptionKey: 'view.tools.database.description',
+        navEligible: true,
+        action: { type: 'route', routeName: 'database-explorer' }
+    },
+    {
         key: 'vrchat-config',
         category: 'system',
         iconKey: 'sliders-horizontal',

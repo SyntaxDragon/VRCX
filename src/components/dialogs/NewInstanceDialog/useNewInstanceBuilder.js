@@ -248,11 +248,14 @@ export function useNewInstanceBuilder(locationTagRef) {
      * @param tag
      */
     async function initNewInstanceDialog(tag) {
-        if (!isRealInstance(tag)) {
+        if (!tag) {
             return;
         }
         const D = newInstanceDialog.value;
         const L = parseLocation(tag);
+        if (!L.worldId || (!isRealInstance(tag) && !L.worldId.startsWith('wrld_'))) {
+            return;
+        }
         if (D.worldId === L.worldId) {
             // reopening dialog, keep last open instance
             D.visible = true;

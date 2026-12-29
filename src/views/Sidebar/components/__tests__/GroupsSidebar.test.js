@@ -26,11 +26,33 @@ const mocks = vi.hoisted(() => ({
     checkCanInviteSelf: vi.fn(() => true),
     selfInvite: vi.fn().mockResolvedValue({}),
     showGroupDialog: vi.fn(),
-    toastSuccess: vi.fn()
+    toastSuccess: vi.fn(),
+    getObject: vi.fn().mockResolvedValue({}),
+    setObject: vi.fn()
 }));
 
 vi.mock('pinia', async (i) => ({ ...(await i()), storeToRefs: (s) => s }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k) => k }) }));
+
+vi.mock('@/components/ui/input', () => ({
+    Input: {
+        props: ['modelValue'],
+        emits: ['update:modelValue'],
+        template: '<input :value="modelValue" />'
+    }
+}));
+
+vi.mock('@/components/ui/select', () => ({
+    Select: {
+        props: ['modelValue'],
+        emits: ['update:modelValue'],
+        template: '<div><slot /></div>'
+    },
+    SelectContent: { template: '<div><slot /></div>' },
+    SelectItem: { props: ['value'], template: '<div><slot /></div>' },
+    SelectTrigger: { template: '<div><slot /></div>' },
+    SelectValue: { template: '<span />' }
+}));
 
 vi.mock('@tanstack/vue-virtual', () => ({
     useVirtualizer: (optionsRef) => ({
@@ -83,6 +105,13 @@ vi.mock('../../../../coordinators/groupCoordinator', () => ({
 vi.mock('../../../../api', () => ({
     instanceRequest: {
         selfInvite: (...a) => mocks.selfInvite(...a)
+    }
+}));
+
+vi.mock('../../../../services/config', () => ({
+    default: {
+        getObject: (...a) => mocks.getObject(...a),
+        setObject: (...a) => mocks.setObject(...a)
     }
 }));
 

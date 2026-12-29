@@ -11,6 +11,7 @@ import FriendList from './../views/FriendList/FriendList.vue';
 import FriendLog from './../views/FriendLog/FriendLog.vue';
 import FriendsLocations from './../views/FriendsLocations/FriendsLocations.vue';
 import Dashboard from './../views/Dashboard/Dashboard.vue';
+import DatabaseExplorer from './../views/Tools/DatabaseExplorer.vue';
 import Gallery from './../views/Tools/Gallery.vue';
 import GameLog from './../views/GameLog/GameLog.vue';
 import Login from './../views/Login/Login.vue';
@@ -120,12 +121,23 @@ const routes = [
                 name: 'charts-hot-worlds',
                 component: () => import('./../views/Charts/components/HotWorlds.vue')
             },
+            {
+                path: 'charts/relationships',
+                name: 'charts-relationships',
+                component: () => import('./../views/Charts/components/TwoPersonRelationship.vue')
+            },
             { path: 'tools', name: 'tools', component: Tools },
             {
                 path: 'tools/session-scrapbook',
                 name: 'session-scrapbook',
                 component: () => import('./../views/Tools/SessionScrapbook.vue'),
                 meta: { navKeys: ['tool-session-scrapbook', 'tools'] }
+            },
+            {
+                path: 'tools/database-explorer',
+                name: 'database-explorer',
+                component: DatabaseExplorer,
+                meta: { navKeys: ['tool-database-explorer', 'tools'] }
             },
             {
                 path: 'tools/gallery',

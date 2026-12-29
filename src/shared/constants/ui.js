@@ -121,6 +121,13 @@ const navDefinitions = [
         routeName: 'charts-hot-worlds'
     },
     {
+        key: 'charts-relationships',
+        icon: 'ri-user-heart-line',
+        tooltip: 'view.charts.two_person_relationship.tab_label',
+        labelKey: 'view.charts.two_person_relationship.tab_label',
+        routeName: 'charts-relationships'
+    },
+    {
         key: 'tools',
         icon: 'ri-tools-line',
         tooltip: 'nav_tooltip.tools',

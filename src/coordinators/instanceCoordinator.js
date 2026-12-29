@@ -7,11 +7,12 @@ import { parseLocation } from '../shared/utils/locationParser';
 function refreshInstancePlayerCount(instance) {
     const L = parseLocation(instance);
     if (L.isRealInstance) {
-        queryRequest.fetch('instance.force', {
+        return queryRequest.fetch('instance.force', {
             worldId: L.worldId,
             instanceId: L.instanceId
         });
     }
+    return Promise.resolve(null);
 }
 
 export { refreshInstancePlayerCount };

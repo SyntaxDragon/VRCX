@@ -125,6 +125,11 @@
                     </div>
                 </div>
 
+                <BioHistoryCard
+                    :user-id="userDialog.id"
+                    :current-bio="userDialog.publicProfileRef?.bio || ''"
+                    :theme="userDialog.theme" />
+
                 <div
                     v-if="!hideUserNotes"
                     class="rounded-xl bg-(--profile-card) p-3 cursor-pointer"
@@ -441,6 +446,7 @@
     import InstanceName from '../../InstanceName.vue';
     import InstanceUserList from '../../InstanceUserList.vue';
 
+    import BioHistoryCard from './BioHistoryCard.vue';
     import EditNoteAndMemoDialog from './EditNoteAndMemoDialog.vue';
 
     const { t } = useI18n();
