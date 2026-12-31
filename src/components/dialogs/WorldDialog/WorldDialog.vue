@@ -145,6 +145,10 @@
                                                 <Upload class="size-4" />
                                                 {{ t('dialog.world.actions.delete_persistent_data') }}
                                             </DropdownMenuItem>
+                                            <DropdownMenuItem @click="worldDialogCommand('Report World')">
+                                                <Flag class="size-4" />
+                                                {{ t('dialog.world.actions.report_world') }}
+                                            </DropdownMenuItem>
                                         </template>
                                         <template v-else>
                                             <DropdownMenuItem @click="worldDialogCommand('Rename')">
@@ -314,6 +318,30 @@
                                         {{ tag.replace('content_', '') }}
                                     </span>
                                 </Badge>
+                                <TooltipWrapper
+                                    v-else-if="tag.startsWith('ai_')"
+                                    side="top"
+                                    :content="worldDialog.ref.aiDisclosure"
+                                    :disabled="!worldDialog.ref.aiDisclosure"
+                                    content-class="max-w-xs break-words">
+                                    <Badge variant="outline">
+                                        <span v-if="tag === 'ai_assets'">
+                                            {{ t('dialog.world.tags.ai_assets') }}
+                                        </span>
+                                        <span v-else-if="tag === 'ai_code'">
+                                            {{ t('dialog.world.tags.ai_code') }}
+                                        </span>
+                                        <span v-else-if="tag === 'ai_other'">
+                                            {{ t('dialog.world.tags.ai_other') }}
+                                        </span>
+                                        <span v-else-if="tag === 'ai_none'">
+                                            {{ t('dialog.world.tags.ai_none') }}
+                                        </span>
+                                        <span v-else>
+                                            {{ tag.replace('ai_', '') }}
+                                        </span>
+                                    </Badge>
+                                </TooltipWrapper>
                             </template>
                         </div>
                     </div>
@@ -447,6 +475,7 @@
         useInviteStore,
         useLocationStore,
         useModalStore,
+        useModerationStore,
         useUserStore,
         useWorldStore
     } from '../../../stores';
@@ -489,6 +518,7 @@
     const { showPreviousInstancesListDialog: openPreviousInstancesListDialog } = useInstanceStore();
     const { isGameRunning } = storeToRefs(useGameStore());
     const { showFullscreenImageDialog } = useGalleryStore();
+    const { showModerationReportDialog } = useModerationStore();
     const modalStore = useModalStore();
 
     const { t } = useI18n();
@@ -515,7 +545,8 @@
         showFavoriteDialog,
         newInstanceSelfInvite,
         showPreviousInstancesListDialog: openPreviousInstancesListDialog,
-        showFullscreenImageDialog
+        showFullscreenImageDialog,
+        showModerationReportDialog
     });
 
     registerCallbacks({

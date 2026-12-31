@@ -98,7 +98,8 @@ export const useGalleryStore = defineStore('Gallery', () => {
 
     const inventoryTabFilters = reactive({
         type: 'all',
-        archived: false
+        archived: false,
+        sort: 'newest'
     });
 
     let inventoryTabRequestId = 0;
@@ -581,6 +582,12 @@ export const useGalleryStore = defineStore('Gallery', () => {
 
     async function tryDeleteOldPrints() {
         if (!advancedSettingsStore.autoDeleteOldPrints) {
+            return;
+        }
+        try {
+            await authStore.getPermissions();
+        } catch (err) {
+            console.error('Skipping old print deletion, failed to load print limit:', err);
             return;
         }
         await refreshPrintTable();

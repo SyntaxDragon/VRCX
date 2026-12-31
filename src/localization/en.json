@@ -373,12 +373,20 @@
             "clear_results_tooltip": "Clear Search Results",
             "user": {
                 "header": "User",
-                "sort_by_last_logged_in": "Sort by last logged in"
+                "sort_by_last_logged_in": "Sort by last logged in",
+                "fuzzy": "Fuzzy search"
             },
             "world": {
                 "header": "World",
                 "category": "Search by category",
-                "community_lab": "Include community labs"
+                "include_tags": "Include tags",
+                "exclude_tags": "Exclude tags",
+                "system_tags": "System Tags",
+                "community_labs": "Community Labs",
+                "monetized": "Monetized",
+                "updated_recently": "Updated Recently",
+                "created_recently": "Created Recently",
+                "published_recently": "Published Recently"
             },
             "avatar": {
                 "header": "Avatar",
@@ -800,8 +808,6 @@
             },
             "export": {
                 "header": "Export",
-                "export_notes": "Export User Memos",
-                "export_notes_description": "Export VRCX user memos to VRChat notes",
                 "discord_names": "Discord Names",
                 "export_friend_list": "Export Friends List",
                 "export_own_avatars": "Export Own Avatars"
@@ -872,6 +878,8 @@
             },
             "other": {
                 "header": "Other",
+                "notes_memos": "Notes & Memos",
+                "notes_memos_description": "View, edit and copy between VRChat notes and VRCX memos",
                 "edit_invite_message": "Edit Invite Messages",
                 "edit_invite_message_description": "Edit invite and invite response messages",
                 "moderation_reports": "My Reports",
@@ -882,6 +890,38 @@
                 "set_avatar_tags_description": "Bulk edit content tags on your own avatars",
                 "info_push": "Info Push",
                 "info_push_description": "Browse VRChat info push announcements and content"
+            },
+            "notes_memos": {
+                "search_placeholder": "Search name, note or memo",
+                "refresh_tooltip": "Refresh notes from VRChat",
+                "sync_failed": "Failed to refresh notes from VRChat",
+                "copy_memos_to_notes": "Copy memos to notes ({count})",
+                "copy_notes_to_memos": "Copy notes to memos ({count})",
+                "confirm_overwrite": "Copy {count} user(s)? {overwrite} existing text(s) will be overwritten.",
+                "confirm_skipped_unsaved": "{count} selected row(s) with unsaved edits will be skipped.",
+                "confirm_note_limits": "VRChat notes are limited to 256 characters, can't contain new lines and are run through a word filter. Each note takes about 5 seconds to save.",
+                "copy_complete": "Copied {count} user(s)",
+                "progress": "Saving notes: {current}/{total}",
+                "cancel": "Cancel",
+                "errors": "Errors:",
+                "clear_errors": "Clear Errors",
+                "filter": {
+                    "all": "All",
+                    "different": "Different",
+                    "note_only": "Note only",
+                    "memo_only": "Memo only",
+                    "synced": "In sync"
+                },
+                "table": {
+                    "name": "Name",
+                    "note": "VRChat Note",
+                    "memo": "VRCX Memo",
+                    "select_all": "Select all",
+                    "note_to_memo": "Copy note into memo",
+                    "memo_to_note": "Copy memo into note",
+                    "save": "Save",
+                    "revert": "Revert"
+                }
             }
         },
         "profile": {
@@ -1113,6 +1153,7 @@
                     "table_density_standard": "Standard",
                     "table_density_comfortable": "Comfortable",
                     "table_density_compact": "Compact",
+                    "table_density_extra_compact": "Extra Compact",
                     "table_entries_settings": "Table Entries Settings",
                     "table_entries_settings_description": "Control how many items are loaded for lists and searches.",
                     "vrc_profile_backgrounds": "VRChat Profile Backgrounds",
@@ -1193,11 +1234,12 @@
             },
             "notifications": {
                 "notifications": {
-                    "header": "Notifications",
+                    "header": "VR Notifications",
                     "busy_warning": "Notifications are disabled while your status is set to Do Not Disturb.",
-                    "notification_filter": "Notification Filters",
-                    "notification_filter_description": "Choose which events show desktop, overlay and text-to-speech notifications",
+                    "notification_filter": "VR Notification Filters",
+                    "notification_filter_description": "Choose which events show VR notifications",
                     "notification_alarm": "Notification Alarm",
+                    "notification_alarm_filter": "Notification Alarm Filters",
                     "notification_alarm_sound": "Alarm Sound",
                     "notification_alarm_sound_default": "Default chime",
                     "notification_alarm_sound_browse": "Browse",
@@ -1208,7 +1250,7 @@
                     "notification_alarm_repeat": "Repeat Alarm",
                     "notification_alarm_repeat_description": "Keep playing the alarm until VRCX is focused (up to 1 minute). Preview plays once.",
                     "notification_alarm_sound_invalid": "Unsupported or invalid audio file (max 50 MB)",
-                    "notification_alarm_description": "Play a chime and flash the taskbar icon for selected notifications, even while \"Do Not Disturb\" is enabled.",
+                    "notification_alarm_description": "Choose which events play a chime and flash the taskbar icon, even while \"Do Not Disturb\" is enabled.",
                     "test_notification": "Send Test Notification",
                     "test_message": "Test notification.",
                     "inventory_notifications": {
@@ -1247,7 +1289,10 @@
                         "header": "Desktop Notifications",
                         "when_to_display": "Show Desktop Notifications",
                         "when_to_display_vr": "Show VR Notifications",
-                        "desktop_notification_while_afk": "Show Notifications While AFK"
+                        "desktop_filter": "Desktop Notification Filters",
+                        "desktop_filter_description": "Choose which events show desktop notifications",
+                        "desktop_notification_while_afk": "Show Notifications While AFK",
+                        "desktop_notification_while_afk_description": "Also show desktop notifications when you take your headset off while VRChat is running in VR"
                     },
                     "text_to_speech": {
                         "header": "Text-To-Speech",
@@ -1666,6 +1711,7 @@
                 "instance_age_restricted": "Restricted",
                 "instance_age_restricted_tooltip": "In an age-restricted instance",
                 "close_instance": "Close Instance",
+                "report_instance": "Report Instance",
                 "rename_instance": "Rename Instance",
                 "instance_age_gated": "Age Gated",
                 "instance_role_restricted": "Role Restricted",
@@ -1822,7 +1868,11 @@
                 "content_gore": "Gore",
                 "content_violence": "Violence",
                 "content_adult": "Adult",
-                "content_sex": "Sexual"
+                "content_sex": "Sexual",
+                "ai_assets": "AI Assets",
+                "ai_code": "AI Code",
+                "ai_other": "AI Other",
+                "ai_none": "No AI"
             },
             "actions": {
                 "delete_cache_tooltip": "Delete world from cache",
@@ -1849,6 +1899,7 @@
                 "publish_to_labs": "Publish To Labs. You can only publish once per week (7 days).",
                 "unpublish": "Unpublish",
                 "delete_persistent_data": "Delete Persistent Data",
+                "report_world": "Report World",
                 "delete": "Delete"
             },
             "instances": {
@@ -1892,6 +1943,8 @@
                 "publication_date": "Publication Date",
                 "labs_publication_date": "Labs Publication Date",
                 "time_in_labs": "Time In Labs:",
+                "report_count": "Reports",
+                "report_score": "Report Score",
                 "version": "Version",
                 "platform": "Platform",
                 "last_visited": "Last Visited",
@@ -1941,6 +1994,7 @@
                 "select_fallback": "Select Fallback Avatar",
                 "block": "Block Avatar",
                 "unblock": "Unblock Avatar",
+                "report_avatar": "Report Avatar",
                 "make_public": "Make Public",
                 "make_private": "Make Private",
                 "rename": "Rename",
@@ -2162,6 +2216,7 @@
                 "leave": "Leave Group",
                 "block": "Block Group",
                 "unblock": "Unblock Group",
+                "report_group": "Report Group",
                 "unsubscribe_event": "Unsubscribe From Event Announcements",
                 "subscribe_event": "Subscribe To Event Announcements"
             },
@@ -2188,6 +2243,7 @@
                 "last_visited": "Last Visited",
                 "past_events": "Past Events",
                 "upcoming_events": "Upcoming Events",
+                "load_more_events": "Load more events",
                 "member_info": "Member Info",
                 "visibility": "Visibility",
                 "short_code": "Short Code"
@@ -2406,6 +2462,7 @@
             "header": "VRChat Launch Options",
             "description": "These options are for advanced users only.",
             "example": "(to change max fps: --fps=<N> e.g.)",
+            "profile": "VRChat Profile",
             "last_launch_arguments": "Last VRChat Launch Arguments",
             "path_override": "VRChat Path Override",
             "vrchat_docs": "VRChat Docs",
@@ -2551,23 +2608,6 @@
             "header": "Discord Names",
             "description": "Click load missing entries in the Friends List tab to search entire friends list"
         },
-        "note_export": {
-            "header": "Note Export",
-            "description1": "This process will export all of your VRCX memos and import them into VRChat notes.",
-            "description2": "Be warned of the following limitations:",
-            "description3": "- API endpoint has a rate limit that requires a large delay between requests.",
-            "description4": "- Character limit of 256 per note.",
-            "description5": "- Swear words filter (no fun allowed).",
-            "description6": "- No new lines (they will replaced with a space).",
-            "description7": "- This will overwrite any existing VRChat notes for these users.",
-            "description8": "- Any edits made here wont affect VRCX memos but will affect VRChat notes once exported.",
-            "refresh": "Refresh",
-            "export": "Export",
-            "cancel": "Cancel",
-            "progress": "Progress:",
-            "errors": "Errors:",
-            "clear_errors": "Clear Errors"
-        },
         "gallery_icons": {
             "recommended_image_size": "Recommended image size",
             "gallery": "Photos",
@@ -2613,6 +2653,8 @@
             },
             "all_types": "All types",
             "show_archived": "Archived",
+            "sort_newest": "Newest",
+            "sort_last_equipped": "Recently equipped",
             "new_item": "New",
             "refresh": "Refresh",
             "upload": "Upload",
@@ -2673,6 +2715,9 @@
             "copy_image": "Copy Image",
             "open_folder": "Open Folder",
             "delete_metadata": "Delete Metadata",
+            "report_print": "Report Print",
+            "report_sticker": "Report Sticker",
+            "report_emoji": "Report Emoji",
             "upload": "Upload",
             "search_placeholder": "Search",
             "search_type_placeholder": "Search Type",
@@ -2835,9 +2880,10 @@
             "ok": "OK"
         },
         "shared_feed_filters": {
-            "notification": "Notification Filters",
+            "notification": "VR Notification Filters",
+            "desktop": "Desktop Notification Filters",
             "wrist": "Wrist Feed Filters",
-            "alarm": "Notification Alarm",
+            "alarm": "Notification Alarm Filters",
             "on": "On",
             "off": "Off",
             "favorite": "Favorites",
@@ -2982,6 +3028,7 @@
                 "description": "Description",
                 "export_to_calendar": "Export to Calendar",
                 "download_ics": "Download .ics",
+                "report_event": "Report Event",
                 "copied_event_link": "Calendar event URL copied to clipboard",
                 "repeating_event_tooltip": "Repeating Event"
             },
@@ -3728,8 +3775,6 @@
             "name": "Name",
             "author": "Author",
             "status": "Status",
-            "note": "Note",
-            "skip_export": "Skip Export",
             "action": "Action"
         },
         "previous_instances": {

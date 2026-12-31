@@ -18,6 +18,7 @@ import Login from './../views/Login/Login.vue';
 import MainLayout from '../views/Layout/MainLayout.vue';
 import Moderation from './../views/Moderation/Moderation.vue';
 import MyAvatars from './../views/MyAvatars/MyAvatars.vue';
+import NotesMemos from './../views/Tools/NotesMemos.vue';
 import Notification from './../views/Notifications/Notification.vue';
 import PlayerList from './../views/PlayerList/PlayerList.vue';
 import ScreenshotMetadata from './../views/Tools/ScreenshotMetadata.vue';
@@ -162,6 +163,12 @@ const routes = [
                 name: 'vrchat-store',
                 component: VRChatStore,
                 meta: { navKeys: ['tool-vrchat-store', 'tools'] }
+            },
+            {
+                path: 'tools/notes-memos',
+                name: 'notes-memos',
+                component: NotesMemos,
+                meta: { navKeys: ['tool-export-notes', 'tools'] }
             },
             {
                 path: 'settings',

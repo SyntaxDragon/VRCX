@@ -22,6 +22,16 @@
         </SettingsGroup>
 
         <SettingsGroup :title="t('view.settings.notifications.notifications.desktop_notifications.header')">
+            <SettingsItem
+                :label="t('view.settings.notifications.notifications.desktop_notifications.desktop_filter')"
+                :description="
+                    t('view.settings.notifications.notifications.desktop_notifications.desktop_filter_description')
+                ">
+                <Button size="sm" variant="outline" @click="showDesktopFeedFiltersDialog">{{
+                    t('view.settings.notifications.notifications.desktop_notifications.desktop_filter')
+                }}</Button>
+            </SettingsItem>
+
             <SettingsItem :label="t('view.settings.notifications.notifications.desktop_notifications.when_to_display')">
                 <Select :model-value="desktopToast" @update:model-value="setDesktopToast">
                     <SelectTrigger size="sm">
@@ -57,6 +67,11 @@
                 :label="
                     t('view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk')
                 "
+                :description="
+                    t(
+                        'view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk_description'
+                    )
+                "
                 toggle>
                 <Switch
                     :model-value="afkDesktopToast"
@@ -71,10 +86,10 @@
 
         <SettingsGroup :title="t('view.settings.notifications.notifications.notification_alarm')">
             <SettingsItem
-                :label="t('view.settings.notifications.notifications.notification_alarm')"
+                :label="t('view.settings.notifications.notifications.notification_alarm_filter')"
                 :description="t('view.settings.notifications.notifications.notification_alarm_description')">
                 <Button size="sm" variant="outline" @click="showAlarmFeedFiltersDialog">{{
-                    t('view.settings.notifications.notifications.notification_alarm')
+                    t('view.settings.notifications.notifications.notification_alarm_filter')
                 }}</Button>
             </SettingsItem>
 
@@ -351,6 +366,10 @@
 
     function showNotyFeedFiltersDialog() {
         feedFiltersDialogMode.value = 'noty';
+    }
+
+    function showDesktopFeedFiltersDialog() {
+        feedFiltersDialogMode.value = 'desktop';
     }
 
     function showAlarmFeedFiltersDialog() {
