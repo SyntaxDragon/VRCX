@@ -1887,14 +1887,6 @@
                 "make_home": "Make Home",
                 "reset_home": "Reset Home",
                 "show_previous_instances": "Show Previous Instances",
-                "rename": "Rename",
-                "change_description": "Change Description",
-                "change_capacity": "Change Capacity",
-                "change_recommended_capacity": "Change Recommended Capacity",
-                "change_preview": "Change Youtube Preview",
-                "change_warnings_settings_tags": "Change Content Warnings, Settings and Tags",
-                "change_image": "Change Image",
-                "change_allowed_video_player_domains": "Change Allowed Video Player Domains",
                 "download_package": "Download Unity Package",
                 "publish_to_labs": "Publish To Labs. You can only publish once per week (7 days).",
                 "unpublish": "Unpublish",
@@ -1958,6 +1950,26 @@
             "json": {
                 "header": "JSON"
             }
+        },
+        "world_edit": {
+            "header": "Edit World",
+            "image": "Image",
+            "change_image": "Change Image",
+            "name": "Name",
+            "recommended_capacity": "Recommended Capacity",
+            "capacity_hint": "Maximum capacity (hard cap), Max: 80",
+            "recommended_capacity_hint": "Recommended capacity (soft cap)",
+            "youtube_preview_placeholder": "YouTube URL or video ID",
+            "world_settings": "World Settings",
+            "publishing": "Publishing",
+            "publish_to_labs": "Publish To Labs",
+            "publish_hint": "You can only publish once per week (7 days).",
+            "invalid_name": "Name is required",
+            "invalid_capacity": "Enter a whole number of 1 or more",
+            "invalid_youtube_preview": "Enter a valid YouTube URL or video ID",
+            "saving": "Saving...",
+            "save": "Save Changes",
+            "success": "World updated"
         },
         "avatar": {
             "tags": {
@@ -2223,6 +2235,7 @@
             },
             "info": {
                 "header": "Info",
+                "description": "Description",
                 "instances": "Instances",
                 "announcement": "Announcement",
                 "rules": "Rules",
@@ -2247,7 +2260,9 @@
                 "load_more_events": "Load more events",
                 "member_info": "Member Info",
                 "visibility": "Visibility",
-                "short_code": "Short Code"
+                "short_code": "Short Code",
+                "memo": "Memo",
+                "memo_placeholder": "Click to add a memo"
             },
             "posts": {
                 "header": "Posts",
@@ -2753,7 +2768,6 @@
             "result_count": "{count} results"
         },
         "set_world_tags": {
-            "header": "Set World Tags",
             "avatar_scaling_disabled": "Disable avatar scaling",
             "focus_view_disabled": "Disable focus view",
             "enable_debugging": "Enable world debugging for others",
@@ -2770,9 +2784,7 @@
             "ai_code": "AI Code",
             "ai_other": "AI Other",
             "ai_none": "No AI",
-            "ai_disclosure": "AI Disclosure",
-            "cancel": "Cancel",
-            "save": "Save"
+            "ai_disclosure": "AI Disclosure"
         },
         "set_avatar_tags": {
             "header": "Set Avatar Tags",
@@ -2816,8 +2828,7 @@
         },
         "allowed_video_player_domains": {
             "header": "Allowed Video Player Domains",
-            "add_domain": "Add Domain",
-            "save": "Save"
+            "add_domain": "Add Domain"
         },
         "config_json": {
             "header": "VRChat Config JSON",
@@ -3352,55 +3363,6 @@
             "input_error": "Valid description is required",
             "message": {
                 "success": "Avatar description changed"
-            }
-        },
-        "rename_world": {
-            "header": "Rename World",
-            "description": "Enter world name",
-            "cancel": "Cancel",
-            "ok": "OK",
-            "input_error": "Valid name is required",
-            "message": {
-                "success": "World renamed"
-            }
-        },
-        "change_world_description": {
-            "header": "Change Description",
-            "description": "Enter world description",
-            "cancel": "Cancel",
-            "ok": "OK",
-            "input_error": "Valid description is required",
-            "message": {
-                "success": "World description changed"
-            }
-        },
-        "change_world_capacity": {
-            "header": "Change Capacity",
-            "description": "Enter world maximum capacity (hard cap), Max: 80",
-            "cancel": "Cancel",
-            "ok": "OK",
-            "input_error": "Valid number is required",
-            "message": {
-                "success": "World capacity changed"
-            }
-        },
-        "change_world_recommended_capacity": {
-            "header": "Change Recommended Capacity",
-            "description": "Enter world recommended capacity (soft cap)",
-            "input_error": "Valid number is required",
-            "message": {
-                "success": "World recommended capacity changed"
-            }
-        },
-        "change_world_preview": {
-            "header": "Change YouTube Preview",
-            "description": "Enter world YouTube preview",
-            "cancel": "Cancel",
-            "ok": "OK",
-            "input_error": "Valid YouTube URL is required",
-            "message": {
-                "error": "Invalid YouTube URL",
-                "success": "World YouTube preview changed"
             }
         },
         "photon_lobby_timeout": {

@@ -11,7 +11,8 @@
             <div class="rounded-xl bg-(--profile-card) overflow-hidden flex flex-col">
                 <div class="relative aspect-4/3">
                     <img
-                        v-if="!worldDialog.loading && !imageError"
+                        v-if="worldDialog.ref.thumbnailImageUrl && !imageError"
+                        :key="worldDialog.ref.thumbnailImageUrl"
                         :src="worldDialog.ref.thumbnailImageUrl"
                         class="absolute inset-0 size-full cursor-pointer object-cover"
                         @click="showFullscreenImageDialog(worldDialog.ref.imageUrl)"
@@ -113,7 +114,7 @@
                                             {{ t('dialog.world.actions.new_instance') }}
                                         </DropdownMenuItem>
                                         <DropdownMenuItem @click="worldDialogCommand('New Instance and Self Invite')">
-                                            <MessageSquare class="size-4" />
+                                            <Mail class="size-4" />
                                             {{
                                                 canOpenInstanceInGame
                                                     ? t('dialog.world.actions.new_instance_and_open_ingame')
@@ -151,38 +152,9 @@
                                             </DropdownMenuItem>
                                         </template>
                                         <template v-else>
-                                            <DropdownMenuItem @click="worldDialogCommand('Rename')">
+                                            <DropdownMenuItem @click="worldDialogCommand('Edit World')">
                                                 <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.rename') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem @click="worldDialogCommand('Change Description')">
-                                                <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.change_description') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem @click="worldDialogCommand('Change Capacity')">
-                                                <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.change_capacity') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                @click="worldDialogCommand('Change Recommended Capacity')">
-                                                <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.change_recommended_capacity') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem @click="worldDialogCommand('Change YouTube Preview')">
-                                                <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.change_preview') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem @click="worldDialogCommand('Change Tags')">
-                                                <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.change_warnings_settings_tags') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem @click="worldDialogCommand('Change Allowed Domains')">
-                                                <Pencil class="size-4" />
-                                                {{ t('dialog.world.actions.change_allowed_video_player_domains') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem @click="worldDialogCommand('Change Image')">
-                                                <Image class="size-4" />
-                                                {{ t('dialog.world.actions.change_image') }}
+                                                {{ t('dialog.world_edit.header') }}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem
                                                 v-if="worldDialog.ref.unityPackageUrl"
@@ -191,19 +163,6 @@
                                                 {{ t('dialog.world.actions.download_package') }}
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
-                                            <DropdownMenuItem
-                                                v-if="
-                                                    worldDialog.ref?.tags?.includes('system_approved') ||
-                                                    worldDialog.ref?.tags?.includes('system_labs')
-                                                "
-                                                @click="worldDialogCommand('Unpublish')">
-                                                <Eye class="size-4" />
-                                                {{ t('dialog.world.actions.unpublish') }}
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem v-else @click="worldDialogCommand('Publish')">
-                                                <Eye class="size-4" />
-                                                {{ t('dialog.world.actions.publish_to_labs') }}
-                                            </DropdownMenuItem>
                                             <DropdownMenuItem
                                                 :disabled="!worldDialog.hasPersistData"
                                                 @click="worldDialogCommand('Delete Persistent Data')">
@@ -407,30 +366,13 @@
         </div>
 
         <template v-if="isDialogVisible">
-            <WorldAllowedDomainsDialog :world-allowed-domains-dialog="worldAllowedDomainsDialog" />
-            <SetWorldTagsDialog
-                v-model:is-set-world-tags-dialog-visible="isSetWorldTagsDialogVisible"
-                :old-tags="worldDialog.ref?.tags"
-                :old-disabled-prop-abilities="worldDialog.ref?.disabledPropAbilities"
-                :old-ai-disclosure="worldDialog.ref?.aiDisclosure"
-                :world-id="worldDialog.id"
-                :is-world-dialog-visible="worldDialog.visible" />
+            <WorldEditDialog
+                v-model:open="isWorldEditDialogVisible"
+                @publish="worldDialogCommand('Publish')"
+                @unpublish="worldDialogCommand('Unpublish')" />
             <NewInstanceDialog
                 :new-instance-dialog-location-tag="newInstanceDialogLocationTag"
                 :last-location="lastLocation" />
-            <input
-                id="WorldImageUploadButton"
-                type="file"
-                accept="image/*"
-                style="display: none"
-                @change="onFileChangeWorldImage" />
-            <ImageCropDialog
-                :open="cropDialogOpen"
-                :title="t('dialog.change_content_image.world')"
-                :aspect-ratio="4 / 3"
-                :file="cropDialogFile"
-                @update:open="cropDialogOpen = $event"
-                @confirm="onCropConfirmWorld" />
         </template>
     </div>
 </template>
@@ -441,12 +383,11 @@
         Copy,
         Download,
         Ellipsis,
-        Eye,
         Flag,
         Home,
         Image,
         LineChart,
-        MessageSquare,
+        Mail,
         Monitor,
         Pencil,
         RefreshCw,
@@ -498,7 +439,6 @@
     import { useWorldDialogCommands } from './useWorldDialogCommands';
 
     import DialogJsonTab from '../DialogJsonTab.vue';
-    import ImageCropDialog from '../ImageCropDialog.vue';
     import WorldDialogInfo from './WorldDialogInfo.vue';
     import WorldDialogInstancesTab from './WorldDialogInstancesTab.vue';
     import WorldDialogPhotosTab from './WorldDialogPhotosTab.vue';
@@ -506,8 +446,7 @@
     import { showUserDialog } from '../../../coordinators/userCoordinator';
 
     import NewInstanceDialog from '../NewInstanceDialog/NewInstanceDialog.vue';
-    import SetWorldTagsDialog from './SetWorldTagsDialog.vue';
-    import WorldAllowedDomainsDialog from './WorldAllowedDomainsDialog.vue';
+    import WorldEditDialog from './WorldEditDialog.vue';
 
     const { currentUser, userDialog } = storeToRefs(useUserStore());
     const { worldDialog } = storeToRefs(useWorldStore());
@@ -523,43 +462,20 @@
 
     const { t } = useI18n();
 
-    const {
-        worldAllowedDomainsDialog,
-        isSetWorldTagsDialogVisible,
-        newInstanceDialogLocationTag,
-        cropDialogOpen,
-        cropDialogFile,
-        worldDialogCommand,
-        onFileChangeWorldImage,
-        onCropConfirmWorld,
-        copyWorldName,
-        showWorldAllowedDomainsDialog,
-        registerCallbacks
-    } = useWorldDialogCommands(worldDialog, {
-        t,
-        toast,
-        modalStore,
-        userDialog,
-        cachedWorlds,
-        showWorldDialog,
-        showFavoriteDialog,
-        newInstanceSelfInvite,
-        showPreviousInstancesListDialog: openPreviousInstancesListDialog,
-        showFullscreenImageDialog,
-        showModerationReportDialog
-    });
-
-    registerCallbacks({
-        showSetWorldTagsDialog: () => {
-            isSetWorldTagsDialogVisible.value = true;
-        },
-        showWorldAllowedDomainsDialog: () => {
-            showWorldAllowedDomainsDialog();
-        },
-        showChangeWorldImageDialog: () => {
-            document.getElementById('WorldImageUploadButton').click();
-        }
-    });
+    const { isWorldEditDialogVisible, newInstanceDialogLocationTag, worldDialogCommand, copyWorldName } =
+        useWorldDialogCommands(worldDialog, {
+            t,
+            toast,
+            modalStore,
+            userDialog,
+            cachedWorlds,
+            showWorldDialog,
+            showFavoriteDialog,
+            newInstanceSelfInvite,
+            showPreviousInstancesListDialog: openPreviousInstancesListDialog,
+            showFullscreenImageDialog,
+            showModerationReportDialog
+        });
 
     const worldDialogTabs = computed(() => [
         { value: 'Instances', label: t('dialog.world.instances.header') },
@@ -575,7 +491,7 @@
     const imageError = ref(false);
 
     watch(
-        () => worldDialog.value.id,
+        () => [worldDialog.value.id, worldDialog.value.ref.thumbnailImageUrl],
         () => {
             imageError.value = false;
         }

@@ -60,7 +60,7 @@ export async function tryLoadPlayerList() {
     if (data.length === 0) {
         return;
     }
-    let length = 0;
+    let locationIndex = -1;
     for (i = data.length - 1; i > -1; i--) {
         ctx = data[i];
         if (ctx.type === 'Location') {
@@ -71,12 +71,12 @@ export async function tryLoadPlayerList() {
                 playerList: new Map(),
                 friendList: new Map()
             });
-            length = i;
+            locationIndex = i;
             break;
         }
     }
-    if (length > 0) {
-        for (i = length + 1; i < data.length; i++) {
+    if (locationIndex >= 0) {
+        for (i = locationIndex + 1; i < data.length; i++) {
             ctx = data[i];
             if (ctx.type === 'OnPlayerJoined') {
                 if (!ctx.userId) {
@@ -278,7 +278,11 @@ export async function addGameLogEntry(gameLog, location) {
             if (gameLogStore.hasNowPlayingProducer()) {
                 break;
             }
-            gameLog.videoUrl = decodeURI(gameLog.videoUrl);
+            try {
+                gameLog.videoUrl = decodeURI(gameLog.videoUrl);
+            } catch {
+                // keep the logged URL when it has an invalid percent escape
+            }
             if (gameLogStore.lastVideoUrl === gameLog.videoUrl) {
                 break;
             }
@@ -541,7 +545,11 @@ async function updateGameLog(dateTill) {
             if (gameLog.type === 'location') {
                 location = gameLog.location;
             }
-            await addGameLogEntry(gameLog, location);
+            try {
+                await addGameLogEntry(gameLog, location);
+            } catch (err) {
+                console.error('Failed to process game log entry:', gameLog, err);
+            }
         }
     });
 }

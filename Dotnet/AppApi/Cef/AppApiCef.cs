@@ -98,10 +98,8 @@ namespace VRCX
 
             var vrcxProcess = new Process
             {
-                StartInfo = new ProcessStartInfo
+                StartInfo = new ProcessStartInfo(Path.Join(Program.BaseDirectory, "VRCX.exe"), args)
                 {
-                    FileName = Path.Join(Program.BaseDirectory, "VRCX.exe"),
-                    Arguments = string.Join(' ', args),
                     UseShellExecute = true,
                     WorkingDirectory = Program.BaseDirectory
                 }
@@ -191,7 +189,7 @@ namespace VRCX
 
             MainForm.Instance.BeginInvoke(new MethodInvoker(() =>
             {
-                var image = Image.FromFile(path);
+                using var image = Image.FromFile(path);
                 // Clipboard.SetImage(image);
                 var data = new DataObject();
                 data.SetData(DataFormats.Bitmap, image);

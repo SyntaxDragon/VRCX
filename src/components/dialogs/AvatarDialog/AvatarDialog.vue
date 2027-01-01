@@ -918,6 +918,15 @@
         }
     );
 
+    watch(
+        () => avatarDialog.value.lastActiveTab === 'JSON' && formatJsonVars(avatarDialog.value.ref),
+        (json) => {
+            if (json) {
+                treeData.value = json;
+            }
+        }
+    );
+
     /**
      * @param tabName
      */

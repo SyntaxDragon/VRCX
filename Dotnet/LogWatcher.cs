@@ -231,52 +231,59 @@ namespace VRCX
                     }
 
                     var offset = 34;
-                    if (ParsePerformanceWarning(fileInfo, line, offset))
-                        continue;
-
-                    if (line[offset] == '[')
+                    try
                     {
-                        if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
-                            ParseLogLocation(fileInfo, logContext, line, offset) ||
-                            ParseLogLocationDestination(fileInfo, logContext, line, offset) ||
-                            ParseLogPortalSpawn(fileInfo, logContext, line, offset) ||
-                            ParseLogNotification(fileInfo, logContext, line, offset) ||
-                            ParseLogAPIRequest(fileInfo, logContext, line, offset) ||
-                            ParseLogAvatarChange(fileInfo, logContext, line, offset) ||
-                            ParseLogJoinBlocked(fileInfo, logContext, line, offset) ||
-                            ParseLogAvatarPedestalChange(fileInfo, logContext, line, offset) ||
-                            ParseLogVideoError(fileInfo, logContext, line, offset) ||
-                            ParseLogVideoChange(fileInfo, logContext, line, offset) ||
-                            ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
-                            ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
-                            ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
-                            ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
-                            ParseLogWorldDataVRCX(fileInfo, logContext, line, offset) ||
-                            ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
-                            ParseLogScreenshot(fileInfo, logContext, line, offset) ||
-                            ParseLogStringDownload(fileInfo, logContext, line, offset) ||
-                            ParseLogImageDownload(fileInfo, logContext, line, offset) ||
-                            ParseVoteKick(fileInfo, logContext, line, offset) ||
-                            ParseFailedToJoin(fileInfo, logContext, line, offset) ||
-                            ParseInstanceResetWarning(fileInfo, logContext, line, offset) ||
-                            ParseVoteKickInitiation(fileInfo, logContext, line, offset) ||
-                            ParseVoteKickSuccess(fileInfo, logContext, line, offset) ||
-                            ParseStickerSpawn(fileInfo, logContext, line, offset))
+                        if (ParsePerformanceWarning(fileInfo, line, offset))
+                            continue;
+
+                        if (line[offset] == '[')
                         {
+                            if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
+                                ParseLogLocation(fileInfo, logContext, line, offset) ||
+                                ParseLogLocationDestination(fileInfo, logContext, line, offset) ||
+                                ParseLogPortalSpawn(fileInfo, logContext, line, offset) ||
+                                ParseLogNotification(fileInfo, logContext, line, offset) ||
+                                ParseLogAPIRequest(fileInfo, logContext, line, offset) ||
+                                ParseLogAvatarChange(fileInfo, logContext, line, offset) ||
+                                ParseLogJoinBlocked(fileInfo, logContext, line, offset) ||
+                                ParseLogAvatarPedestalChange(fileInfo, logContext, line, offset) ||
+                                ParseLogVideoError(fileInfo, logContext, line, offset) ||
+                                ParseLogVideoChange(fileInfo, logContext, line, offset) ||
+                                ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
+                                ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
+                                ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
+                                ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
+                                ParseLogWorldDataVRCX(fileInfo, logContext, line, offset) ||
+                                ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
+                                ParseLogScreenshot(fileInfo, logContext, line, offset) ||
+                                ParseLogStringDownload(fileInfo, logContext, line, offset) ||
+                                ParseLogImageDownload(fileInfo, logContext, line, offset) ||
+                                ParseVoteKick(fileInfo, logContext, line, offset) ||
+                                ParseFailedToJoin(fileInfo, logContext, line, offset) ||
+                                ParseInstanceResetWarning(fileInfo, logContext, line, offset) ||
+                                ParseVoteKickInitiation(fileInfo, logContext, line, offset) ||
+                                ParseVoteKickSuccess(fileInfo, logContext, line, offset) ||
+                                ParseStickerSpawn(fileInfo, logContext, line, offset))
+                            {
+                            }
+                        }
+                        else
+                        {
+                            if (ParseLogNowPlaying(fileInfo, logContext, line, offset) ||
+                                ParseLogShaderKeywordsLimit(fileInfo, logContext, line, offset) ||
+                                ParseLogSDK2VideoPlay(fileInfo, logContext, line, offset) ||
+                                ParseApplicationQuit(fileInfo, logContext, line, offset) ||
+                                ParseOpenVRInit(fileInfo, logContext, line, offset) ||
+                                ParseDesktopMode(fileInfo, logContext, line, offset) ||
+                                ParseOscFailedToStart(fileInfo, logContext, line, offset) ||
+                                ParseUntrustedUrl(fileInfo, logContext, line, offset))
+                            {
+                            }
                         }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        if (ParseLogNowPlaying(fileInfo, logContext, line, offset) ||
-                            ParseLogShaderKeywordsLimit(fileInfo, logContext, line, offset) ||
-                            ParseLogSDK2VideoPlay(fileInfo, logContext, line, offset) ||
-                            ParseApplicationQuit(fileInfo, logContext, line, offset) ||
-                            ParseOpenVRInit(fileInfo, logContext, line, offset) ||
-                            ParseDesktopMode(fileInfo, logContext, line, offset) ||
-                            ParseOscFailedToStart(fileInfo, logContext, line, offset) ||
-                            ParseUntrustedUrl(fileInfo, logContext, line, offset))
-                        {
-                        }
+                        logger.Warn(ex, "Failed to parse log line: {0}", line);
                     }
                 }
             }
@@ -782,6 +789,9 @@ namespace VRCX
                 return false;
 
             var data = line.Substring(offset + 44);
+            if (data.Length == 0)
+                return false;
+
             data = data.Remove(data.Length - 1);
 
             AppendLog(new[]
@@ -807,6 +817,9 @@ namespace VRCX
                 return false;
 
             var data = line.Substring(offset + 32);
+            if (data.Length == 0)
+                return false;
+
             data = data.Remove(data.Length - 1);
 
             AppendLog(new[]
@@ -828,7 +841,7 @@ namespace VRCX
                 return false;
 
             var pos = line.LastIndexOf(" added URL ", StringComparison.Ordinal);
-            if (pos < 0)
+            if (pos < offset + 5)
                 return false;
 
             var displayName = line.Substring(offset + 5, pos - (offset + 5));
@@ -949,7 +962,7 @@ namespace VRCX
                 return false;
 
             var pos = line.LastIndexOf(" to avatar ", StringComparison.Ordinal);
-            if (pos < 0)
+            if (pos < offset + 22)
                 return false;
 
             var displayName = line.Substring(offset + 22, pos - (offset + 22));
@@ -1212,10 +1225,10 @@ namespace VRCX
                 return true;
 
             var stringData = line.Substring(lineOffset + check.Length);
-            stringData = stringData.Remove(stringData.Length - 1);
+            if (stringData.Length == 0)
+                return true;
 
-            if (stringData.StartsWith("http://127.0.0.1:22500") || stringData.StartsWith("http://localhost:22500"))
-                return true; // ignore own requests
+            stringData = stringData.Remove(stringData.Length - 1);
 
             AppendLog(new[]
             {
@@ -1266,10 +1279,10 @@ namespace VRCX
                 return true;
 
             var imageData = line.Substring(lineOffset + check.Length);
-            imageData = imageData.Remove(imageData.Length - 1);
+            if (imageData.Length == 0)
+                return true;
 
-            if (imageData.StartsWith("http://127.0.0.1:22500") || imageData.StartsWith("http://localhost:22500"))
-                return true; // ignore own requests
+            imageData = imageData.Remove(imageData.Length - 1);
 
             AppendLog(new[]
             {
@@ -1407,6 +1420,9 @@ namespace VRCX
             }
 
             var inventoryIdIndex = info.IndexOf("inv_", StringComparison.Ordinal);
+            if (inventoryIdIndex < 0)
+                return false;
+
             var inventoryId = info.Substring(inventoryIdIndex);
             inventoryId = CleanId.Replace(inventoryId, string.Empty);
 
@@ -1464,10 +1480,11 @@ namespace VRCX
             string userId;
 
             var pos = userInfo.LastIndexOf(" (", StringComparison.Ordinal);
-            if (pos >= 0)
+            var endPos = userInfo.LastIndexOf(')');
+            if (pos >= 0 && endPos > pos)
             {
                 userDisplayName = userInfo.Substring(0, pos);
-                userId = userInfo.Substring(pos + 2, userInfo.LastIndexOf(')') - (pos + 2));
+                userId = userInfo.Substring(pos + 2, endPos - (pos + 2));
                 userId = CleanId.Replace(userId, string.Empty);
             }
             else

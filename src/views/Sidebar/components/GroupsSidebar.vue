@@ -85,30 +85,25 @@
                                         <div
                                             class="box-border flex items-center p-1.5 text-[13px] cursor-pointer hover:bg-muted/50 hover:rounded-lg"
                                             @click="showGroupDialog(item.row.ownerId)">
-                                            <template v-if="item.row.isVisible">
-                                                <div class="relative inline-block flex-none size-9 mr-2.5">
-                                                    <Avatar class="size-9">
-                                                        <AvatarImage
-                                                            :src="getSmallGroupIconUrl(item.row.iconUrl)"
-                                                            class="object-cover" />
-                                                        <AvatarFallback>
-                                                            <Users class="size-4 text-muted-foreground" />
-                                                        </AvatarFallback>
-                                                    </Avatar>
-                                                </div>
-                                                <div class="flex-1 overflow-hidden">
-                                                    <span class="block truncate font-medium leading-[18px]">
-                                                        <span v-text="item.row.name"></span>
-                                                        <span class="ml-1.5 font-normal">
-                                                            ({{ item.row.userCount }}/{{ item.row.capacity }})
-                                                        </span>
+                                            <div class="relative inline-block flex-none size-9 mr-2.5">
+                                                <Avatar class="size-9">
+                                                    <AvatarImage
+                                                        :src="getSmallGroupIconUrl(item.row.iconUrl)"
+                                                        class="object-cover" />
+                                                    <AvatarFallback>
+                                                        <Users class="size-4 text-muted-foreground" />
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                            </div>
+                                            <div class="flex-1 overflow-hidden">
+                                                <span class="block truncate font-medium leading-[18px]">
+                                                    <span v-text="item.row.name"></span>
+                                                    <span class="ml-1.5 font-normal">
+                                                        ({{ item.row.userCount }}/{{ item.row.capacity }})
                                                     </span>
-                                                    <Location
-                                                        class="text-xs"
-                                                        :location="item.row.location"
-                                                        :link="false" />
-                                                </div>
-                                            </template>
+                                                </span>
+                                                <Location class="text-xs" :location="item.row.location" :link="false" />
+                                            </div>
                                         </div>
                                     </ContextMenuTrigger>
                                     <ContextMenuContent>
@@ -192,7 +187,12 @@
     const scrollRootRef = ref(null);
 
     const groupedGroupInstances = computed(() => {
-        const groups = filterAndSortGroupInstances(groupInstances.value, filterSettings, sortGroupInstancesByInGame);
+        const visibleGroupInstances = isAgeGatedInstancesVisible.value
+            ? groupInstances.value
+            : groupInstances.value.filter(
+                  (ref) => !ref.instance.ageGate && !ref.instance.location?.includes('~ageGate')
+              );
+        const groups = filterAndSortGroupInstances(visibleGroupInstances, filterSettings, sortGroupInstancesByInGame);
         for (const group of groups) {
             const groupId = getGroupId(group);
             if (!groupInstancesCfg.value[groupId]) {
@@ -213,9 +213,6 @@
 
     const buildGroupHeaderRowLocal = (group, index) => buildGroupHeaderRow(group, index, groupInstancesCfg.value);
 
-    const buildGroupItemRowLocal = (ref, index, groupId) =>
-        buildGroupItemRow(ref, index, groupId, isAgeGatedInstancesVisible.value);
-
     const virtualRows = computed(() => {
         const rows = [];
         groupedGroupInstances.value.forEach((group, index) => {
@@ -224,7 +221,7 @@
             rows.push(buildGroupHeaderRowLocal(group, index));
             if (!groupInstancesCfg.value[groupId]?.isCollapsed) {
                 group.forEach((ref, idx) => {
-                    rows.push(buildGroupItemRowLocal(ref, idx, groupId));
+                    rows.push(buildGroupItemRow(ref, idx, groupId));
                 });
             }
         });

@@ -1,4 +1,4 @@
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { toast } from 'vue-sonner';
 import { i18n } from '../plugins/i18n';
 
@@ -19,6 +19,7 @@ import { useNotificationStore } from '../stores/notification';
 import { useUiStore } from '../stores/ui';
 import { useUserStore } from '../stores/user';
 import { useGroupStore } from '../stores/group';
+import { getGroupMemo } from './memoCoordinator';
 import { syncGroupSearchIndex, removeGroupSearchIndex, clearGroupSearchIndex } from './searchIndexCoordinator';
 import { watchState } from '../services/watchState';
 
@@ -60,7 +61,7 @@ export function applyGroup(json) {
         }
     }
     if (typeof ref === 'undefined') {
-        ref = createDefaultGroupRef(json);
+        ref = reactive(createDefaultGroupRef(json));
         groupStore.cachedGroups.set(ref.id, ref);
     } else {
         if (groupStore.currentUserGroups.has(ref.id)) {
@@ -264,6 +265,22 @@ function groupRoleChange(ref, oldRoles, newRoles, oldRoleIds, newRoleIds) {
 }
 
 /**
+ * @param {string} ownerId
+ */
+function loadGroupDialogOwnerName(ownerId) {
+    const D = useGroupStore().groupDialog;
+    D.ownerDisplayName = useUserStore().cachedUsers.get(ownerId)?.displayName ?? '';
+    if (!ownerId) {
+        return;
+    }
+    queryRequest.fetch('user.dialog', { userId: ownerId }).then((args) => {
+        if (D.ref.ownerId === ownerId) {
+            D.ownerDisplayName = args.ref.displayName;
+        }
+    });
+}
+
+/**
  * @param groupId
  * @param options
  */
@@ -290,8 +307,10 @@ export function showGroupDialog(groupId, options = {}) {
     }
     D.loading = true;
     D.id = groupId;
-    D.inGroup = false;
-    D.ownerDisplayName = '';
+    D.ref = groupStore.cachedGroups.get(groupId) ?? {};
+    uiStore.setDialogCrumbLabel('group', D.id, D.ref.name);
+    D.inGroup = D.ref.membershipStatus === 'member';
+    loadGroupDialogOwnerName(D.ref.ownerId);
     D.announcement = {};
     D.posts = [];
     D.postsFiltered = [];
@@ -308,6 +327,12 @@ export function showGroupDialog(groupId, options = {}) {
     D.calendar = [];
     D.calendarNextCursor = null;
     D.isCalendarLoadingMore = false;
+    D.memo = '';
+    getGroupMemo(groupId).then((memo) => {
+        if (memo.groupId === D.id) {
+            D.memo = memo.memo;
+        }
+    });
     const loadGroupRequest = groupRequest.getGroup({
         groupId,
         includeRoles: true
@@ -315,6 +340,9 @@ export function showGroupDialog(groupId, options = {}) {
 
     loadGroupRequest
         .catch((err) => {
+            if (D.id !== groupId) {
+                throw err;
+            }
             D.loading = false;
             D.id = null;
             D.visible = false;
@@ -328,16 +356,9 @@ export function showGroupDialog(groupId, options = {}) {
                 D.ref = ref;
                 uiStore.setDialogCrumbLabel('group', D.id, D.ref?.name || D.id);
                 D.inGroup = ref.membershipStatus === 'member';
-                D.ownerDisplayName = ref.ownerId;
                 D.visible = true;
                 D.loading = false;
-                queryRequest
-                    .fetch('user.dialog', {
-                        userId: ref.ownerId
-                    })
-                    .then((args1) => {
-                        D.ownerDisplayName = args1.ref.displayName;
-                    });
+                loadGroupDialogOwnerName(ref.ownerId);
                 database.getLastGroupVisit(D.id).then((r) => {
                     if (D.id === ref.id) {
                         D.lastVisit = r.created_at;
@@ -357,6 +378,8 @@ export function showGroupDialog(groupId, options = {}) {
 export function clearGroupMemberModerationDialog() {
     const groupStore = useGroupStore();
     const D = groupStore.groupMemberModeration;
+    D.selectedUsers = {};
+    D.selectedUsersArray = [];
     D.tables.members.data = [];
     D.tables.members.pageIndex = 0;
     D.tables.bans.data = [];
@@ -1163,15 +1186,18 @@ export async function handleGroupUserInstances(args) {
             json.$fetchedAt = args.json.fetchedAt;
         }
         const instanceRef = instanceStore.applyInstance(json);
-        const groupRef = groupStore.cachedGroups.get(json.ownerId);
+        let groupRef = groupStore.cachedGroups.get(json.ownerId);
         if (typeof groupRef === 'undefined') {
-            if (watchState.isFriendsLoaded) {
-                const args = await groupRequest.getGroup({
-                    groupId: json.ownerId
-                });
-                applyGroup(args.json);
+            if (!watchState.isFriendsLoaded) {
+                continue;
             }
-            return;
+            try {
+                const group = await groupRequest.getGroup({ groupId: json.ownerId });
+                groupRef = applyGroup(group.json);
+            } catch (err) {
+                console.error(err);
+                continue;
+            }
         }
         groupStore.groupInstances.push({
             group: groupRef,

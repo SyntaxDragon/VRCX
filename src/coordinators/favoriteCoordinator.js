@@ -99,14 +99,16 @@ export function handleFavoriteAtDelete(ref) {
     favoriteStore.cachedFavorites.delete(ref.id);
     favoriteStore.cachedFavoritesByObjectId.delete(ref.favoriteId);
     favoriteStore.state.favoriteObjects.delete(ref.favoriteId);
-    friendStore.localFavoriteFriends.delete(ref.favoriteId);
+    if (!friendStore.allFavoriteFriendIds.has(ref.favoriteId)) {
+        friendStore.localFavoriteFriends.delete(ref.favoriteId);
+    }
     favoriteStore.setFavoritesSortOrder(favoriteStore.favoritesSortOrder.filter((id) => id !== ref.favoriteId));
 
     runUpdateFriendFlow(ref.favoriteId);
     friendStore.updateSidebarFavorites();
     const userDialog = userStore.userDialog;
     if (userDialog.visible && userDialog.id === ref.favoriteId) {
-        userStore.setUserDialogIsFavorite(false);
+        userStore.setUserDialogIsFavorite(favoriteStore.isInAnyLocalFriendGroup(userDialog.id));
     }
     const worldDialog = worldStore.worldDialog;
     if (worldDialog.visible && worldDialog.id === ref.favoriteId) {
@@ -114,7 +116,7 @@ export function handleFavoriteAtDelete(ref) {
     }
     const avatarDialog = avatarStore.avatarDialog;
     if (avatarDialog.visible && avatarDialog.id === ref.favoriteId) {
-        avatarStore.setAvatarDialogIsFavorite(false);
+        avatarStore.setAvatarDialogIsFavorite(favoriteStore.localAvatarFavoritesList.includes(avatarDialog.id));
     }
     favoriteStore.countFavoriteGroups();
     rebuildFavoriteSearchIndex();
@@ -956,12 +958,16 @@ export async function checkInvalidLocalAvatars(targetGroup = null, onProgress = 
                 await avatarRequest.getAvatar({
                     avatarId: favorite.id
                 });
-                await new Promise((resolve) => setTimeout(resolve, 500));
             } catch (err) {
+                // -1 is a 403/404 that request() already got in the last 15 minutes
+                if (![-1, 403, 404].includes(err.status)) {
+                    throw err;
+                }
                 console.error(`Failed to fetch avatar ${favorite.id}:`, err);
                 result.invalid++;
                 result.invalidIds.push(favorite.id);
             }
+            await new Promise((resolve) => setTimeout(resolve, 500));
         }
     }
 

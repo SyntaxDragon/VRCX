@@ -147,6 +147,10 @@ async function refreshStaleUserProfile(userId) {
     if (pendingProfileRefresh.has(userId)) {
         return;
     }
+    const lastFetch = useUserStore().cachedProfiles.get(userId)?.$lastFetch;
+    if (lastFetch && Date.now() - lastFetch < PROFILE_REFRESH_INTERVAL) {
+        return;
+    }
     pendingProfileRefresh.add(userId);
     try {
         const existing = await database.getUserProfile(userId);
@@ -379,7 +383,16 @@ export function showUserDialog(userId) {
         return;
     }
     D.id = userId;
-    D.ref = {};
+    D.ref = userStore.cachedUsers.get(userId) ?? {};
+    D.friend = friendStore.friends.get(userId);
+    D.isFriend = Boolean(D.friend);
+    D.incomingRequest = false;
+    D.outgoingRequest = false;
+    D.isBlock = false;
+    D.isMute = false;
+    D.isInteractOff = false;
+    D.isMuteChat = false;
+    D.isFavorite = favoriteStore.getCachedFavoritesByObjectId(userId) || favoriteStore.isInAnyLocalFriendGroup(userId);
     D.publicProfileRef = {};
     D.memo = '';
     D.note = '';
@@ -444,11 +457,19 @@ export function showUserDialog(userId) {
     }
     updateUserDialogProfile();
     AppApi.SendIpc('ShowUserDialog', userId);
+    queryRequest.fetch('representedGroup', { userId }).then((args) => {
+        if (D.id === userId) {
+            handleGroupRepresented(args);
+        }
+    });
     queryRequest
         .fetch('user', {
             userId
         })
         .catch((err) => {
+            if (D.id !== userId) {
+                throw err;
+            }
             D.loading = false;
             D.id = null;
             D.visible = false;
@@ -462,15 +483,7 @@ export function showUserDialog(userId) {
 
                 D.ref = args.ref;
                 uiStore.setDialogCrumbLabel('user', D.id, D.ref?.displayName || D.id);
-                D.friend = friendStore.friends.get(D.id);
-                D.isFriend = Boolean(D.friend);
                 D.note = String(D.ref.note || '');
-                D.incomingRequest = false;
-                D.outgoingRequest = false;
-                D.isBlock = false;
-                D.isMute = false;
-                D.isInteractOff = false;
-                D.isMuteChat = false;
                 for (const ref of moderationStore.cachedPlayerModerations.values()) {
                     if (ref.targetUserId === D.id && ref.sourceUserId === currentUser.id) {
                         if (ref.type === 'block') {
@@ -484,8 +497,6 @@ export function showUserDialog(userId) {
                         }
                     }
                 }
-                D.isFavorite =
-                    favoriteStore.getCachedFavoritesByObjectId(D.id) || favoriteStore.isInAnyLocalFriendGroup(D.id);
                 if (D.ref.friendRequestStatus === 'incoming') {
                     D.incomingRequest = true;
                 } else if (D.ref.friendRequestStatus === 'outgoing') {
@@ -497,17 +508,21 @@ export function showUserDialog(userId) {
                 }
                 if (userId !== currentUser.id && watchState.isFriendsLoaded) {
                     database.getUserStats(D.ref, inCurrentWorld).then(async (ref1) => {
-                        if (ref1.userId === D.id) {
-                            D.lastSeen = ref1.lastSeen;
-                            D.joinCount = ref1.joinCount;
-                            D.timeSpent = ref1.timeSpent;
+                        if (ref1.userId !== D.id) {
+                            return;
                         }
+                        D.lastSeen = ref1.lastSeen;
+                        D.joinCount = ref1.joinCount;
+                        D.timeSpent = ref1.timeSpent;
                         const displayNameMap = ref1.previousDisplayNames;
                         const userNotifications = await database.getFriendLogHistoryForUserId(D.id, [
                             'DisplayName',
                             'Friend',
                             'Unfriend'
                         ]);
+                        if (ref1.userId !== D.id) {
+                            return;
+                        }
                         const dateFriendedInfo = [];
                         for (const notification of userNotifications) {
                             if (notification.userId !== D.id) {
@@ -529,12 +544,10 @@ export function showUserDialog(userId) {
                             D.unFriended = latestFriendedInfo.type === 'Unfriend';
                             D.dateFriended = latestFriendedInfo.created_at;
                         }
-                        displayNameMap.forEach((updated_at, displayName) => {
-                            D.previousDisplayNames.push({
-                                displayName,
-                                updated_at
-                            });
-                        });
+                        D.previousDisplayNames = Array.from(displayNameMap, ([displayName, updated_at]) => ({
+                            displayName,
+                            updated_at
+                        }));
                     });
                     AppApi.GetVRChatUserModeration(currentUser.id, userId).then((result) => {
                         D.avatarModeration = result;
@@ -566,9 +579,6 @@ export function showUserDialog(userId) {
                         }
                     });
                 }
-                queryRequest.fetch('representedGroup', { userId }).then((args1) => {
-                    handleGroupRepresented(args1);
-                });
                 D.visible = true;
                 userStore.applyUserDialogLocation(true);
             }
