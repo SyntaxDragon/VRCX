@@ -2038,7 +2038,8 @@
                 "gallery": "Gallery",
                 "gallery_move_left": "Move Left",
                 "gallery_move_right": "Move Right",
-                "gallery_delete": "Delete Image"
+                "gallery_delete": "Delete Image",
+                "unavailable_cached": "This avatar is private or deleted. Showing cached data."
             },
             "json": {
                 "header": "JSON"

@@ -94,6 +94,7 @@ export function showAvatarDialog(avatarId, options = {}) {
     }
     D.loading = true;
     D.id = avatarId;
+    D.isUnavailable = false;
     D.inCache = false;
     D.cacheSize = '';
     D.cacheLocked = false;
@@ -150,6 +151,10 @@ export function showAvatarDialog(avatarId, options = {}) {
         })
         .catch((err) => {
             D.loading = false;
+            if (typeof ref2 !== 'undefined') {
+                D.isUnavailable = true;
+                return;
+            }
             D.id = null;
             D.visible = false;
             uiStore.jumpBackDialogCrumb();

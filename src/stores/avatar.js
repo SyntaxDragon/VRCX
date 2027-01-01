@@ -20,6 +20,7 @@ export const useAvatarStore = defineStore('Avatar', () => {
         id: '',
         memo: '',
         ref: {},
+        isUnavailable: false,
         isFavorite: false,
         isBlocked: false,
         isQuestFallback: false,

@@ -442,6 +442,10 @@
             </div>
 
             <div class="flex-1 min-w-0 flex flex-col min-h-0 pl-4">
+                <Alert v-if="avatarDialog.isUnavailable" variant="warning" class="mb-2 shrink-0">
+                    <AlertTriangle />
+                    <AlertDescription>{{ t('dialog.avatar.info.unavailable_cached') }}</AlertDescription>
+                </Alert>
                 <TabsUnderline
                     v-model="avatarDialog.activeTab"
                     :background="true"
@@ -671,6 +675,7 @@
 <script setup>
     import {
         Apple,
+        AlertTriangle,
         Check,
         CheckCircle,
         ChevronLeft,
@@ -696,6 +701,7 @@
     import { computed, nextTick, ref, watch } from 'vue';
     import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { Button } from '@/components/ui/button';
+    import { Alert, AlertDescription } from '@/components/ui/alert';
     import { InputGroupTextareaField } from '@/components/ui/input-group';
     import { TabsUnderline } from '@/components/ui/tabs';
     import { DataTableEmpty } from '@/components/ui/data-table';
